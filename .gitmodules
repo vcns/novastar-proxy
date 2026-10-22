@@ -1,0 +1,4 @@
+[submodule "external/virtual-com"]
+	path = external/virtual-com
+	url = https://github.com/vcns/virtual-com.git
+	branch = main

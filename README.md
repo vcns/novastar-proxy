@@ -1,0 +1,149 @@
+# NovaStar Proxy
+
+A Windows system-tray application that gives NovaLCT a local virtual COM port. Everything written to that port is forwarded, byte for byte, to a remote NovaStar controller over TCP (for example a NovaPro UHD Jr on port 5200), and everything the controller sends back arrives on the COM port.
+
+Nothing connects until you start a profile from the tray menu, and you can disconnect at any time without closing the application.
+
+```
+NovaLCT ──► COM9 ══ VCNS virtual COM driver ══ NovaStar Proxy ──► TCP ──► Controller :5200
+```
+
+The proxy never interprets NovaStar commands. It doesn't add, remove or reorder bytes, and it imposes no message boundaries.
+
+> NovaStar Proxy is an independent tool by VCNS Tech Ltd. It is not affiliated with or endorsed by NovaStar; "NovaStar" and "NovaLCT" are used only to describe what it works with.
+
+## Requirements
+
+| Item | Notes |
+| --- | --- |
+| Windows 10 1809 or later, or Windows 11, 64-bit | Works with Secure Boot on; no test-signing mode. |
+| `NovaStarProxy.exe` | A single self-contained file. No .NET runtime needs installing. |
+
+A normal application can't create a COM port by itself, so the proxy includes a virtual COM port driver: [**virtual-com**](https://github.com/vcns/virtual-com).
+- It is a user-mode driver, so it doesn't depend on kernel-driver signing, including Windows 11's 2026 removal of trust for older cross-signed kernel drivers.
+- The app installs the driver itself the first time it creates a port. That step asks for administrator approval.
+- NovaStar's own USB VCP driver can't be used for this, because it creates a port only while a physical controller is plugged in.
+
+> **Signing status:** until VCNS Tech Ltd's production code-signing certificate is in place, builds carry a test-signed driver. It installs only on PCs that trust the test certificate (see the installation guide).
+
+com0com is still supported as a fallback; see the appendix of the installation guide.
+
+## Installation
+
+Step-by-step instructions, including checking the result, upgrading and uninstalling, are in **[docs/installation.md](docs/installation.md)**. In short:
+
+1. **Copy `NovaStarProxy.exe`** to `C:\Program Files\NovaStar Proxy\` and run it. An icon appears in the notification area. To start it at logon, put a shortcut in `shell:startup`.
+2. **Add a profile.** Right-click the icon and choose **Settings → GUI**, then **Add**. Enter the controller's address and port (normally 5200).
+   - The app chooses the local COM port: the next number above every COM port already used or reserved on the PC, including ports of unplugged devices.
+3. **Save, then approve creating the virtual port** at the Windows prompt. This is the only step that needs admin rights.
+
+Existing COM ports (for example COM3–COM8 used by MCTRL300 USB connections) are never opened, renamed or modified. Settings refuses any COM port that belongs to another device.
+
+## Daily use
+
+1. Pause Zabbix polling for the controller. Its TCP port accepts only one session at a time.
+2. Right-click the tray icon and choose **Start → COM9 → 192.168.10.50:5200**. The app shows a reminder about Zabbix (you can turn this off in Settings).
+3. When the icon turns green and the "COM9 connected" notification appears, open NovaLCT and use COM9.
+4. When finished, right-click the icon and choose **COM9 — Connected → Disconnect**. Resume Zabbix polling.
+
+How COM9 appears to NovaLCT:
+- While the profile isn't connected, COM9 behaves like a serial port with nothing plugged in. CTS, DSR and DCD are low.
+- Once the controller accepts the session, those lines rise.
+
+Tray icon colours:
+
+| Colour | Meaning |
+| --- | --- |
+| Grey | No active connections |
+| Amber | Connecting, or disconnecting |
+| Green | At least one profile connected |
+| Red | The last connection attempt failed or dropped (cleared at the next start) |
+
+The **Start** submenu shows each enabled profile's state (Stopped, Connected, "Last attempt: in use", and so on). Each active connection has its own menu entry showing:
+- **Disconnect**;
+- the connected time;
+- whether NovaLCT has the port open and at what settings (e.g. "COM9 open at 115200 baud, 8N1");
+- the bytes forwarded in each direction.
+
+### What the error messages mean
+
+| Message | Cause |
+| --- | --- |
+| **Port in use** | The controller accepted the connection and then closed it immediately, or before sending any data. It does this when another client, usually Zabbix, already holds its single session. The other client's session is not disturbed. Pause it and start again. |
+| **Refused** | The host is reachable but nothing is listening on that TCP port. |
+| **No response / timed out** | The host didn't answer within the connect timeout. Check the network, VPN or firewall. |
+| **Unreachable / host not found** | There's no network route, or the host name doesn't resolve. |
+| **Virtual port error** | The virtual port is missing or not running, or its proxy end is already in use by another program. |
+| **Connection lost** | The link dropped mid-session. A dead link is detected within about 30 s, even when no data is flowing. |
+
+Lost connections are never re-established automatically. Reconnecting is always your decision, so the proxy never competes with Zabbix for the session.
+
+## Settings
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| Connect timeout | 5 s | How long to wait for the controller to accept the TCP connection. |
+| Release interval | 2 s | After a session to a controller closes, how long to wait before connecting to it again, so the controller has time to release it. |
+| In-use detection window | 1500 ms | If the controller closes a new connection within this time, the app reports **Port in use**. |
+| Zabbix reminder | On | Shows the pause-Zabbix reminder before each connection. |
+| Log forwarded data | Off | Writes every forwarded byte to the log in hex. Use it only for troubleshooting: the data can include controller configuration. |
+
+Rules enforced when saving:
+
+- Every profile needs a target server, a port (1–65535) and a COM port.
+- Each COM port belongs to one profile, and each target server and port to one COM port.
+- A connected profile can't be removed, and its connection fields can't be changed, until it is disconnected. Saving never interrupts an active connection.
+
+**Proxy-side Port** is optional and normally blank. Fill it in only to use another virtual serial driver's port pair: enter the port at the other end of that pair.
+
+## Files
+
+| What | Where |
+| --- | --- |
+| Configuration (JSON) | `%APPDATA%\NovaStarProxy\config.json`. The previous version is kept as `config.json.bak`. A save replaces the file atomically, so a failed save never damages it. |
+| Logs | `%LOCALAPPDATA%\NovaStarProxy\logs\novastar-proxy-YYYYMMDD.log`, kept for 30 days. Open it from **Settings → Open log file**. |
+
+The log records start and exit, every connection attempt with its target and COM port, the result and reason, NovaLCT's serial settings, and the bytes forwarded in each direction. The configuration contains no credentials.
+
+## Security notes
+
+- The proxy connects only to the endpoints you configure, and only when you start them.
+- It doesn't listen on any network port, accepts no remote commands, and doesn't change firewall settings.
+- The TCP link to the controller is unencrypted, so use it over a trusted network or VPN.
+
+## Building from source
+
+Requirements:
+- the .NET 10 SDK;
+- the [virtual-com](https://github.com/vcns/virtual-com) driver library, included as a git submodule;
+- for a build that carries the driver: the virtual-com driver build tools (Visual Studio 2022 Build Tools with the C++ workload and Spectre-mitigated libraries, plus `nuget.exe`).
+
+```powershell
+git clone --recurse-submodules https://github.com/vcns/novastar-proxy.git
+dotnet test                                                   # unit and loopback integration tests
+dotnet publish src/NovaStarProxy -p:PublishProfile=win-x64    # -> artifacts\publish\win-x64\NovaStarProxy.exe
+```
+
+**Including the driver.** The app embeds the virtual COM driver package when a *signed* package is present in `external\virtual-com\out\Release\package`. Build and sign it there by following the virtual-com README, or point `-p:VirtualComPackageDir=...` at another signed package. Without it, the app can still use existing ports and com0com, but it can't create VCNS ports itself.
+
+**Tests against a real port.** With a VCNS port installed, `$env:VCOM_TEST_PORT='COM20'; dotnet test` also runs a full NovaLCT-style end-to-end test through the real driver: a `System.IO.Ports` client, the proxy, TCP, and a fake controller.
+
+Layout:
+
+| Path | Contents |
+| --- | --- |
+| `src/NovaStarProxy/UI` | Tray icon and menu, Settings window, dialogs |
+| `src/NovaStarProxy/Configuration` | Profile model, validation, atomic JSON persistence |
+| `src/NovaStarProxy/Transport` | The TCP bridge, session locking, and the proxy's end of the virtual port (VCNS host end, or a serial device) |
+| `src/NovaStarProxy/VirtualPorts` | COM port discovery and allocation, and creating and removing ports (in an elevated helper copy of the exe) |
+| `external/virtual-com` | The virtual COM driver and its .NET library (submodule) |
+| `docs/` | [Requirements specification](docs/requirements.md), [installation guide](docs/installation.md) and [test guide](docs/testing.md) |
+
+## Design notes and limitations
+
+- The serial settings NovaLCT selects (baud rate, parity and so on) are stored by the driver and reported to the proxy, which logs them. They have no effect on the TCP link, which has no physical line settings.
+- Session locking works across profiles in this application, matching both the configured name and the resolved address. Other applications such as Zabbix can only be detected through the controller's "in use" behaviour.
+
+## Licence
+
+[Microsoft Public License (MS-PL)](LICENSE), the same as the virtual-com driver it includes.
