@@ -33,6 +33,7 @@
           <li>Forwards bytes unchanged, with no protocol decoding</li>
           <li>Includes its own virtual COM port driver; nothing else to install</li>
           <li>One self-contained <code>.exe</code>; no .NET install needed</li>
+          <li>Built on the open-source VCNS Virtual COM Bridge</li>
         </ul>
       </aside>
     </header>
@@ -133,7 +134,8 @@
             </svg>
             <figcaption>NovaLCT talks to COM9 as if the controller were plugged in. The proxy carries the bytes over TCP.</figcaption>
           </figure>
-          <p>The virtual COM port comes from <a href='https://vcns.github.io/virtual-com/'>virtual-com</a>, VCNS's open-source user-mode serial driver. NovaStar Proxy installs it the first time you create a port. Because it's a user-mode driver, it works with Secure Boot on and isn't affected by Windows 11's 2026 removal of trust for older kernel drivers. See <a href='how-it-works.html'>How it works</a> for the details.</p>
+          <p>The virtual COM port comes from <a href='https://vcns.github.io/virtual-com/'>virtual-com</a>, VCNS's open-source user-mode serial driver. NovaStar Proxy installs it the first time you create a port. Because it's a user-mode driver, it works with Secure Boot on and isn't affected by Windows 11's 2026 removal of trust for older kernel drivers.</p>
+          <p>The application itself is the NovaStar edition of the <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a>, developed alongside the driver. NovaStar Proxy adds the NovaLCT wording, port 5200 as the default and the Zabbix reminder. See <a href='how-it-works.html'>How it works</a> for the details.</p>
         </section>
 
         <section id='features' class='section'>

@@ -74,6 +74,14 @@
               <p>Nothing. It's open source under the Microsoft Public License (MS-PL), which allows commercial use. The licence comes with no warranty.</p>
             </article>
             <article class='faq-item'>
+              <h3>How does it relate to the VCNS Virtual COM Bridge?</h3>
+              <p>NovaStar Proxy is the bridge's NovaStar edition. The <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a> is the general-purpose application, for any device with a raw TCP serial port. NovaStar Proxy is the same application with NovaLCT wording, port 5200 as the default, and the Zabbix reminder. Fixes and improvements to the bridge reach NovaStar Proxy too.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Will it be able to share USB-attached controllers on the network?</h3>
+              <p>That's planned for the bridge as <a href='https://vcns.github.io/virtual-com/bridge.html#server-mode'>server mode</a>. MCTRL300s on a management PC's COM ports would each listen on their own TCP port, behaving like a UHD Jr on port 5200, so NovaStar Proxy and Zabbix could reach them over the network the same way. It isn't available yet.</p>
+            </article>
+            <article class='faq-item'>
               <h3>Do I still need NovaLCT?</h3>
               <p>Yes. NovaStar Proxy has no screen-management features of its own and never reads or changes controller settings itself. It only provides the connection NovaLCT uses.</p>
             </article>
