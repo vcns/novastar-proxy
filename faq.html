@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang='en-GB'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>FAQ · NovaStar Proxy</title>
+  <meta name='description' content='Frequently asked questions about NovaStar Proxy: compatibility, the single-session controller, Zabbix, COM port numbers, security, administrator rights, the driver and signing.'>
+  <link rel='icon' href='favicon.ico'>
+  <link rel='stylesheet' href='styles.css'>
+</head>
+<body>
+  <a class='skip-link' href='#main'>Skip to content</a>
+  <div class='page-shell'>
+    <header class='hero'>
+      <div class='hero-copy'>
+        <p class='eyebrow'>NovaStar Proxy · FAQ</p>
+        <h1>Questions, answered.</h1>
+        <p class='lede'>Short answers to the questions people ask most, with links to the detail. If yours isn't here, check <a href='troubleshooting.html'>Troubleshooting</a> or open an issue on the repository.</p>
+      </div>
+      <aside class='hero-panel'>
+        <h2>In brief</h2>
+        <ul>
+          <li>Free and open source (MS-PL)</li>
+          <li>Windows 10 1809+ and Windows 11, 64-bit</li>
+          <li>No changes to the controller, NovaLCT or Zabbix</li>
+          <li>Outgoing connections only, never automatic</li>
+        </ul>
+      </aside>
+    </header>
+
+    <div class='content-shell'>
+      <nav class='sidebar' aria-label='Documentation navigation'>
+        <div class='sidebar-group'>
+          <h3>Site</h3>
+          <ul>
+            <li><a href='index.html'>Home</a></li>
+            <li><a href='use-cases.html'>Use cases</a></li>
+            <li><a href='user-guide.html'>User guide</a></li>
+            <li><a href='how-it-works.html'>How it works</a></li>
+            <li><a href='troubleshooting.html'>Troubleshooting</a></li>
+            <li><a href='faq.html' aria-current='page'>FAQ</a></li>
+            <li><a href='https://github.com/vcns/novastar-proxy'>Repository</a></li>
+          </ul>
+        </div>
+        <div class='sidebar-group'>
+          <h3>On this page</h3>
+          <ul>
+            <li><a href='#about'>About</a></li>
+            <li><a href='#compatibility'>Compatibility</a></li>
+            <li><a href='#sessions'>Sessions and Zabbix</a></li>
+            <li><a href='#com-ports'>COM ports</a></li>
+            <li><a href='#security'>Security and privacy</a></li>
+            <li><a href='#driver'>Driver and signing</a></li>
+            <li><a href='#deployment'>Deployment</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <main id='main'>
+        <section id='about' class='section'>
+          <p class='section-label'>About</p>
+          <h2>About NovaStar Proxy.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>What does it do?</h3>
+              <p>It gives NovaLCT a COM port on your PC that actually leads, over the network, to a NovaStar controller's TCP port. NovaLCT thinks it's talking to a locally attached device. NovaStar Proxy passes the bytes through unchanged.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Is it made by NovaStar?</h3>
+              <p>No. It's an independent tool from VCNS Tech Ltd, not affiliated with or endorsed by NovaStar. NovaStar, NovaLCT and NovaPro are trademarks of their owners and are used here only to describe compatibility.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>What does it cost?</h3>
+              <p>Nothing. It's open source under the Microsoft Public License (MS-PL), which allows commercial use. The licence comes with no warranty.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Do I still need NovaLCT?</h3>
+              <p>Yes. NovaStar Proxy has no screen-management features of its own and never reads or changes controller settings itself. It only provides the connection NovaLCT uses.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>If NovaLCT can already reach my controller over the network, do I need this?</h3>
+              <p>No. NovaStar Proxy is for setups where NovaLCT needs a COM port to talk to the controller.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='compatibility' class='section'>
+          <p class='section-label'>Compatibility</p>
+          <h2>Compatibility.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>Which controllers does it work with?</h3>
+              <p>It's built for the NovaPro UHD Jr, which accepts NovaLCT's serial traffic on TCP port 5200. Because the proxy is transparent, other NovaStar devices that offer the same kind of raw TCP connection may work, but they haven't been tried.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Which versions of Windows?</h3>
+              <p>Windows 10 version 1809 or later, and Windows 11, on 64-bit x64 PCs. Secure Boot can stay on, and test-signing mode isn't needed.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Do I need to change anything on the controller?</h3>
+              <p>No. The controller already listens on its TCP port. Nothing is installed or configured on it, and there's no software on site.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Does it work alongside MCTRL300s on USB?</h3>
+              <p>Yes. Their COM ports are left untouched, and virtual ports are numbered above them. NovaLCT can use local and remote controllers side by side.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>What baud rate should I set in NovaLCT?</h3>
+              <p>Any. The settings are accepted and shown in the tray menu, but the link to the controller is TCP, which has no baud rate.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='sessions' class='section'>
+          <p class='section-label'>Sessions</p>
+          <h2>Sessions and Zabbix.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>What does "Port in use" mean?</h3>
+              <p>The controller accepts one TCP session at a time and dropped the proxy's connection, almost always because another client, often Zabbix, already holds it. Pause that client and start again. See <a href='troubleshooting.html#in-use'>Port in use</a>.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Will it knock Zabbix, or a colleague, off the controller?</h3>
+              <p>No. The controller drops the newcomer, not the existing session, and the proxy reports that instead of retrying. It never takes a session from anyone.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Does it pause and resume Zabbix for me?</h3>
+              <p>No. It reminds you before connecting and after disconnecting, but it doesn't change Zabbix. You can switch the reminder off in Settings.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Why doesn't it reconnect automatically?</h3>
+              <p>A reconnecting proxy would compete with monitoring for the controller's only session, at moments nobody chose. Connecting only when you ask keeps that handover in your hands. The same is why nothing connects at start-up.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Can I connect to several controllers at once?</h3>
+              <p>Yes: one profile, and one COM port, per controller, all connected at the same time if you need them. What you can't do is connect to the same controller twice, by any name or address. The proxy refuses that, because the controller only supports one session.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Can two people use the same controller through the proxy?</h3>
+              <p>Not at the same time. The controller allows one session, so the second person gets "Port in use" until the first disconnects.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='com-ports' class='section'>
+          <p class='section-label'>COM ports</p>
+          <h2>COM ports.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>Why was I given COM9?</h3>
+              <p>New ports are numbered one above the highest COM port used or reserved on the PC, including devices that are unplugged. If COM1 to COM8 are taken, the first virtual port is COM9. That keeps virtual ports clear of real hardware.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Can I choose a different number?</h3>
+              <p>Yes, from the drop-down in Settings, which offers existing virtual ports and the next free numbers. Numbers that belong to other hardware are refused.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Is it safe for my existing COM ports?</h3>
+              <p>Yes. The proxy never opens, renames or reconfigures ports it didn't create, and only removes its own virtual ports, when you confirm.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Does a port stay when the proxy isn't running?</h3>
+              <p>Yes. Virtual ports are ordinary devices that keep their numbers across restarts, so NovaLCT always finds the main hall on the same COM port. When the proxy isn't connected, the port behaves like a serial port with nothing plugged in.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>How many controllers can I add?</h3>
+              <p>As many as there are free COM numbers, up to COM256. An idle port uses only a little memory, and no network traffic.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='security' class='section'>
+          <p class='section-label'>Security</p>
+          <h2>Security and privacy.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>Is the connection encrypted?</h3>
+              <p>No. NovaStar's protocol is unencrypted and has no authentication, and the proxy forwards it as it is. Use it on a trusted network, or over a VPN to remote sites.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Does it open any ports or accept incoming connections?</h3>
+              <p>No. It only makes outgoing connections, to controllers you've configured, when you start them. It doesn't listen on the network or change the firewall.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Does it send data anywhere else?</h3>
+              <p>No. There's no telemetry, no account, and no update check. Its only network traffic is to the controllers you connect.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>What does it log?</h3>
+              <p>Connection metadata: times, targets, outcomes, NovaLCT's port settings and byte counts. It records the data itself only if you switch on hex logging for troubleshooting. Logs stay on the PC and are kept for 30 days.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Why does it need administrator rights?</h3>
+              <p>Only to create or remove virtual ports and install their driver, because those add or remove devices. Each change asks once, through a short-lived helper. The app itself, and starting and stopping connections, run as a normal user.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='driver' class='section'>
+          <p class='section-label'>Driver</p>
+          <h2>Driver and signing.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>Why does it need a driver?</h3>
+              <p>Windows programs can't create COM ports by themselves. A driver provides the port NovaLCT opens. NovaStar Proxy includes <a href='https://vcns.github.io/virtual-com/'>virtual-com</a>, VCNS's own open-source virtual COM driver, and installs it when you create the first port.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Is the driver safe?</h3>
+              <p>It runs in user mode, inside Windows's driver host, rather than in the kernel. If it ever failed, Windows would restart its host process instead of stopping the PC. Its source code is public.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Why not com0com?</h3>
+              <p>com0com is a kernel driver signed in 2010. Since the April 2026 update, Windows 11 24H2 and later no longer trust drivers signed that way, so it can be blocked (Code 52). The proxy still supports com0com and other virtual serial drivers, for PCs that already use them.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>What's the test certificate?</h3>
+              <p>Until VCNS Tech Ltd's production signing certificate is in place, test builds carry a driver signed with a test certificate, which Windows only accepts on PCs told to trust it. The <a href='user-guide.html#test-certificate'>user guide</a> shows how to trust it and how to remove that trust afterwards. Production releases don't need it.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Why does SmartScreen warn me?</h3>
+              <p>SmartScreen warns about programs without a well-known signature. That will stop once releases are production-signed. Until then, check you downloaded it from the official releases and choose <strong>More info → Run anyway</strong>.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='deployment' class='section'>
+          <p class='section-label'>Deployment</p>
+          <h2>Deployment.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>Is there an installer?</h3>
+              <p>No. It's a single self-contained .exe with the .NET runtime and driver built in. Copy it to <code>C:\Program Files\NovaStar Proxy</code> and run it. See <a href='user-guide.html#install'>Install</a>.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Can I start it automatically at logon?</h3>
+              <p>Yes: put a shortcut to it in your <code>shell:startup</code> folder. It starts in the tray with nothing connected.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Can I copy my profiles to another PC?</h3>
+              <p>Yes. Copy <code>%APPDATA%\NovaStarProxy\config.json</code>, start the proxy, open <strong>Settings → GUI</strong> and choose <strong>Create missing virtual ports…</strong>. If a COM number belongs to hardware on the new PC, Settings flags the row; choose another number.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Can it run as a Windows service?</h3>
+              <p>No. It's a per-user tray app, by design: connections are started by a person, for a NovaLCT session on the same desktop.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Where do I report a problem or request a feature?</h3>
+              <p>Open an issue on the <a href='https://github.com/vcns/novastar-proxy/issues'>repository</a>. For a problem, include the log; see <a href='troubleshooting.html#diagnostics'>Collecting diagnostics</a>.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class='site-footer'>
+      <p>NovaStar Proxy · © 2026 VCNS Tech Ltd · <a href='https://github.com/vcns/novastar-proxy/blob/main/LICENSE'>MS-PL licence</a> · Not affiliated with NovaStar</p>
+      <p><a href='index.html'>Home</a> · <a href='user-guide.html'>User guide</a> · <a href='https://github.com/vcns/novastar-proxy'>Repository</a></p>
+    </footer>
+  </div>
+</body>
+</html>
