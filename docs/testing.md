@@ -1,6 +1,6 @@
 # Test guide
 
-The automated tests (`dotnet test`) cover configuration, port allocation and the bridge itself, using a simulated controller and a simulated serial port over loopback. When a VCNS virtual port is installed and `VCOM_TEST_PORT` is set, they also run an end-to-end test through the real driver: a `System.IO.Ports` client, the proxy, TCP and a fake controller. What they can't cover is NovaLCT itself and the UHD Jr. Those need the steps below, on the NovaStar management workstation.
+The automated tests (`dotnet test NovaStarProxy.slnx`, which includes the bridge's tests from the virtual-com submodule) cover configuration, port allocation and the bridge itself, using a simulated controller and a simulated serial port over loopback. When a VCNS virtual port is installed and `VCOM_TEST_PORT` is set, they also run an end-to-end test through the real driver: a `System.IO.Ports` client, the proxy, TCP and a fake controller. What they can't cover is NovaLCT itself and the UHD Jr. Those need the steps below, on the NovaStar management workstation.
 
 Run [Part 1](#part-1-proof-of-concept) before anything else. It answers the project's biggest open question: does NovaLCT work unchanged through the virtual COM driver and the bridge?
 

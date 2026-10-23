@@ -6,14 +6,12 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>NovaStarProxy</RootNamespace>
     <AssemblyName>NovaStarProxy</AssemblyName>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>Assets\NovaStarProxy.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>NovaStar Proxy</Product>
     <Description>Virtual COM-to-TCP bridge for NovaStar controllers</Description>
     <Company>VCNS Tech Ltd</Company>
@@ -24,21 +22,13 @@
     <InternalsVisibleTo Include="NovaStarProxy.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\external\virtual-com\src\Vcns.VirtualCom\Vcns.VirtualCom.csproj" />
-  </ItemGroup>
-
   <!--
-    The VCNS virtual COM driver package is embedded when a signed build of it is available, so the application can
-    install the driver itself. Point VirtualComPackageDir at a signed package (vcnsvcom.inf, .dll, .cat); by default
-    it is the submodule's own build output. Without it, ports can still be created with com0com.
+    The application is the VCNS virtual COM bridge (submodule) run as the NovaStar edition. The bridge embeds the
+    virtual COM driver package when a signed one is available: by default the submodule's own driver build output,
+    or pass -p:VirtualComPackageDir=<folder with vcnsvcom.inf, .dll and .cat>.
   -->
-  <PropertyGroup>
-    <VirtualComPackageDir Condition="'$(VirtualComPackageDir)' == ''">$(MSBuildThisFileDirectory)..\..\external\virtual-com\out\Release\package\</VirtualComPackageDir>
-  </PropertyGroup>
-  <ItemGroup Condition="Exists('$(VirtualComPackageDir)vcnsvcom.cat')">
-    <EmbeddedResource Include="$(VirtualComPackageDir)vcnsvcom.inf;$(VirtualComPackageDir)vcnsvcom.dll;$(VirtualComPackageDir)vcnsvcom.cat"
-                      LogicalName="VirtualComDriver/%(Filename)%(Extension)" />
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\virtual-com\src\Vcns.VirtualCom.Desktop\Vcns.VirtualCom.Desktop.csproj" />
   </ItemGroup>
 
 </Project>

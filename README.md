@@ -103,7 +103,7 @@ Rules enforced when saving:
 | Configuration (JSON) | `%APPDATA%\NovaStarProxy\config.json`. The previous version is kept as `config.json.bak`. A save replaces the file atomically, so a failed save never damages it. |
 | Logs | `%LOCALAPPDATA%\NovaStarProxy\logs\novastar-proxy-YYYYMMDD.log`, kept for 30 days. Open it from **Settings → Open log file**. |
 
-The log records start and exit, every connection attempt with its target and COM port, the result and reason, NovaLCT's serial settings, and the bytes forwarded in each direction. The configuration contains no credentials.
+The log records start and exit, every connection attempt with its target and COM port, the result and reason, NovaLCT's serial settings when the connection starts, and the bytes forwarded in each direction. The configuration contains no credentials.
 
 ## Security notes
 
@@ -113,35 +113,36 @@ The log records start and exit, every connection attempt with its target and COM
 
 ## Building from source
 
+NovaStar Proxy is the NovaStar edition of the **VCNS Virtual COM Bridge**, which lives in the [virtual-com](https://github.com/vcns/virtual-com) repository with the driver. This repository holds only what makes it NovaStar Proxy: the product name, NovaLCT wording, port 5200 as the default, the Zabbix reminder, and the documentation. Everything else, including the tray app, Settings window and the bridge itself, comes from the submodule.
+
 Requirements:
 - the .NET 10 SDK;
-- the [virtual-com](https://github.com/vcns/virtual-com) driver library, included as a git submodule;
+- [virtual-com](https://github.com/vcns/virtual-com), included as a git submodule;
 - for a build that carries the driver: the virtual-com driver build tools (Visual Studio 2022 Build Tools with the C++ workload and Spectre-mitigated libraries, plus `nuget.exe`).
 
 ```powershell
 git clone --recurse-submodules https://github.com/vcns/novastar-proxy.git
-dotnet test                                                   # unit and loopback integration tests
+dotnet test NovaStarProxy.slnx                                # edition tests, plus the bridge's unit and loopback tests
 dotnet publish src/NovaStarProxy -p:PublishProfile=win-x64    # -> artifacts\publish\win-x64\NovaStarProxy.exe
 ```
 
-**Including the driver.** The app embeds the virtual COM driver package when a *signed* package is present in `external\virtual-com\out\Release\package`. Build and sign it there by following the virtual-com README, or point `-p:VirtualComPackageDir=...` at another signed package. Without it, the app can still use existing ports and com0com, but it can't create VCNS ports itself.
+**Including the driver.** The bridge embeds the virtual COM driver package when a *signed* package is present in `external\virtual-com\out\Release\package`. Build and sign it there by following the virtual-com README, or point `-p:VirtualComPackageDir=...` at another signed package. Without it, the app can still use existing ports and com0com, but it can't create VCNS ports itself.
 
-**Tests against a real port.** With a VCNS port installed, `$env:VCOM_TEST_PORT='COM20'; dotnet test` also runs a full NovaLCT-style end-to-end test through the real driver: a `System.IO.Ports` client, the proxy, TCP, and a fake controller.
+**Tests against a real port.** With a VCNS port installed, `$env:VCOM_TEST_PORT='COM20'; dotnet test NovaStarProxy.slnx` also runs the bridge's end-to-end tests through the real driver: a `System.IO.Ports` client, the bridge, TCP, and a fake controller.
 
 Layout:
 
 | Path | Contents |
 | --- | --- |
-| `src/NovaStarProxy/UI` | Tray icon and menu, Settings window, dialogs |
-| `src/NovaStarProxy/Configuration` | Profile model, validation, atomic JSON persistence |
-| `src/NovaStarProxy/Transport` | The TCP bridge, session locking, and the proxy's end of the virtual port (VCNS host end, or a serial device) |
-| `src/NovaStarProxy/VirtualPorts` | COM port discovery and allocation, and creating and removing ports (in an elevated helper copy of the exe) |
-| `external/virtual-com` | The virtual COM driver and its .NET library (submodule) |
+| `src/NovaStarProxy` | The edition: `NovaStarEdition` (names, wording, defaults, Zabbix reminder) and `Main` |
+| `tests/NovaStarProxy.Tests` | Checks that the edition keeps version 1.0's folders, log names and defaults |
+| `external/virtual-com` | The driver, its .NET library, and the bridge engine and desktop app (submodule) |
 | `docs/` | [Requirements specification](docs/requirements.md), [installation guide](docs/installation.md) and [test guide](docs/testing.md) |
+| `gh-pages/` | The documentation website |
 
 ## Design notes and limitations
 
-- The serial settings NovaLCT selects (baud rate, parity and so on) are stored by the driver and reported to the proxy, which logs them. They have no effect on the TCP link, which has no physical line settings.
+- The serial settings NovaLCT selects (baud rate, parity and so on) are stored by the driver and reported to the proxy, which shows them in the tray menu and logs them when a connection starts. They have no effect on the TCP link, which has no physical line settings.
 - Session locking works across profiles in this application, matching both the configured name and the resolved address. Other applications such as Zabbix can only be detected through the controller's "in use" behaviour.
 
 ## Licence
