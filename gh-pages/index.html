@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang='en-GB'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>NovaStar Proxy: manage NovaStar controllers remotely with NovaLCT</title>
+  <meta name='description' content='NovaStar Proxy is a Windows tray application that gives NovaLCT a local virtual COM port connected over the network to a remote NovaStar controller such as the NovaPro UHD Jr.'>
+  <link rel='icon' href='favicon.ico'>
+  <link rel='stylesheet' href='styles.css'>
+</head>
+<body>
+  <a class='skip-link' href='#main'>Skip to content</a>
+  <div class='page-shell'>
+    <header class='hero'>
+      <div class='hero-copy'>
+        <p class='eyebrow'>NovaStar Proxy · VCNS Tech Ltd</p>
+        <h1>Use NovaLCT on controllers that aren't in the room.</h1>
+        <p class='lede'>NovaLCT expects a NovaStar controller on a local COM port. NovaStar Proxy gives it one, connected over your network to the controller's TCP port. Configure and diagnose LED screens on another site from your desk, without changing the controller or your monitoring.</p>
+        <div class='hero-actions'>
+          <a class='button primary' href='user-guide.html'>Read the user guide</a>
+          <a class='button secondary' href='how-it-works.html'>How it works</a>
+          <a class='button secondary' href='faq.html'>FAQ</a>
+        </div>
+      </div>
+      <aside class='hero-panel'>
+        <h2>At a glance</h2>
+        <ul>
+          <li>Windows 10 1809+ and Windows 11, 64-bit</li>
+          <li>Built for the NovaPro UHD Jr on TCP port 5200</li>
+          <li>Lives in the notification area; start and stop connections from its menu</li>
+          <li>Connects only when you start a profile, never in the background</li>
+          <li>Protects the controller's single session, and tells you when Zabbix or another client has it</li>
+          <li>Forwards bytes unchanged, with no protocol decoding</li>
+          <li>Includes its own virtual COM port driver; nothing else to install</li>
+          <li>One self-contained <code>.exe</code>; no .NET install needed</li>
+        </ul>
+      </aside>
+    </header>
+
+    <div class='content-shell'>
+      <nav class='sidebar' aria-label='Documentation navigation'>
+        <div class='sidebar-group'>
+          <h3>Site</h3>
+          <ul>
+            <li><a href='index.html' aria-current='page'>Home</a></li>
+            <li><a href='use-cases.html'>Use cases</a></li>
+            <li><a href='user-guide.html'>User guide</a></li>
+            <li><a href='how-it-works.html'>How it works</a></li>
+            <li><a href='troubleshooting.html'>Troubleshooting</a></li>
+            <li><a href='faq.html'>FAQ</a></li>
+            <li><a href='https://github.com/vcns/novastar-proxy'>Repository</a></li>
+          </ul>
+        </div>
+        <div class='sidebar-group'>
+          <h3>On this page</h3>
+          <ul>
+            <li><a href='#status'>Project status</a></li>
+            <li><a href='#problem'>The problem</a></li>
+            <li><a href='#how'>How it works</a></li>
+            <li><a href='#features'>Features</a></li>
+            <li><a href='#workflow'>A typical session</a></li>
+            <li><a href='#next'>Where next</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <main id='main'>
+        <section id='status' class='section'>
+          <p class='section-label'>Status</p>
+          <h2>Pre-release.</h2>
+          <div class='warning-callout'>
+            <h3>Being validated</h3>
+            <p>NovaStar Proxy passes its automated tests, including an end-to-end test through its virtual COM driver to a simulated controller. Field testing with NovaLCT against a NovaPro UHD Jr is under way. Until VCNS Tech Ltd's production code-signing certificate is in place, builds carry a test-signed driver that installs only where the test certificate is trusted. The <a href='user-guide.html#test-certificate'>user guide</a> covers that step.</p>
+          </div>
+          <p class='section-note'>NovaStar Proxy is an independent tool by VCNS Tech Ltd. It is not affiliated with or endorsed by NovaStar; "NovaStar", "NovaLCT" and product names are used only to describe what it works with.</p>
+        </section>
+
+        <section id='problem' class='section'>
+          <p class='section-label'>The problem</p>
+          <h2>NovaLCT wants a COM port. The controller is on the network.</h2>
+          <div class='section-grid'>
+            <div>
+              <p>NovaStar controllers such as the NovaPro UHD Jr can be reached over the network: the UHD Jr exposes its serial control channel on TCP port 5200. NovaLCT, though, finds and talks to controllers through local serial ports, the way it would over a USB cable.</p>
+              <p>Without a bridge, configuring a screen means travelling to site or remote-controlling a PC that is plugged into the controller. NovaStar Proxy closes that gap: NovaLCT sees an ordinary COM port, and everything it sends goes to the controller over TCP.</p>
+            </div>
+            <div class='callout'>
+              <h3>What it doesn't do</h3>
+              <p>It doesn't interpret or change NovaStar commands, change the controller's configuration, discover controllers, or accept connections from the network. It is a transport bridge only. NovaLCT does the managing, exactly as it would on a local cable.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id='how' class='section'>
+          <p class='section-label'>How it works</p>
+          <h2>A virtual port on one end, TCP on the other.</h2>
+          <figure class='diagram'>
+            <svg viewBox='0 0 960 250' role='img' aria-labelledby='np-title np-desc'>
+              <title id='np-title'>NovaStar Proxy architecture</title>
+              <desc id='np-desc'>NovaLCT opens COM9, a VCNS virtual COM port. NovaStar Proxy, in the tray, connects the other end of that port to the controller's TCP port 5200 over the network. Zabbix also polls the controller, and the controller allows only one session at a time.</desc>
+              <defs>
+                <marker id='arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+                  <path d='M0,0 L10,5 L0,10 z' fill='#373737'/>
+                </marker>
+              </defs>
+              <g font-family='Calibri, Helvetica, Arial, sans-serif' text-anchor='middle'>
+                <rect x='10' y='40' width='170' height='90' fill='#373737'/>
+                <text x='95' y='80' fill='#ffffff' font-size='18' font-weight='700'>NovaLCT</text>
+                <text x='95' y='104' fill='#d0d0d0' font-size='14'>on your PC</text>
+
+                <rect x='290' y='40' width='200' height='90' fill='#0f79d0'/>
+                <text x='390' y='78' fill='#ffffff' font-size='17' font-weight='700'>NovaStar Proxy</text>
+                <text x='390' y='100' fill='#ffffff' font-size='14'>tray app + VCNS virtual</text>
+                <text x='390' y='118' fill='#ffffff' font-size='14'>COM driver</text>
+
+                <rect x='770' y='40' width='180' height='90' fill='#373737'/>
+                <text x='860' y='78' fill='#ffffff' font-size='17' font-weight='700'>Controller</text>
+                <text x='860' y='100' fill='#d0d0d0' font-size='14'>e.g. NovaPro UHD Jr</text>
+                <text x='860' y='118' fill='#d0d0d0' font-size='14'>TCP port 5200</text>
+
+                <line x1='184' y1='85' x2='286' y2='85' stroke='#373737' stroke-width='3' marker-start='url(#arrow)' marker-end='url(#arrow)'/>
+                <text x='235' y='72' fill='#222222' font-size='15' font-weight='700'>COM9</text>
+
+                <line x1='494' y1='85' x2='766' y2='85' stroke='#373737' stroke-width='3' marker-start='url(#arrow)' marker-end='url(#arrow)'/>
+                <text x='630' y='72' fill='#222222' font-size='15' font-weight='700'>TCP over LAN / VPN</text>
+                <text x='630' y='108' fill='#666666' font-size='13'>bytes unchanged, both ways</text>
+
+                <rect x='770' y='180' width='180' height='56' fill='#ffffff' stroke='#373737' stroke-dasharray='6 4'/>
+                <text x='860' y='205' fill='#222222' font-size='15' font-weight='700'>Zabbix polling</text>
+                <text x='860' y='224' fill='#666666' font-size='13'>pause while you work</text>
+                <line x1='860' y1='176' x2='860' y2='134' stroke='#7a3d16' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#arrow)'/>
+                <text x='700' y='162' fill='#7a3d16' font-size='13' font-weight='700'>one session at a time</text>
+              </g>
+            </svg>
+            <figcaption>NovaLCT talks to COM9 as if the controller were plugged in. The proxy carries the bytes over TCP.</figcaption>
+          </figure>
+          <p>The virtual COM port comes from <a href='https://vcns.github.io/virtual-com/'>virtual-com</a>, VCNS's open-source user-mode serial driver. NovaStar Proxy installs it the first time you create a port. Because it's a user-mode driver, it works with Secure Boot on and isn't affected by Windows 11's 2026 removal of trust for older kernel drivers. See <a href='how-it-works.html'>How it works</a> for the details.</p>
+        </section>
+
+        <section id='features' class='section'>
+          <p class='section-label'>Features</p>
+          <h2>Designed around how controllers are actually managed.</h2>
+          <div class='card-grid'>
+            <article class='card'>
+              <h3>On demand</h3>
+              <p>Nothing connects at start-up. Each connection begins when you choose <strong>Start → COM9</strong> and ends when you choose <strong>Disconnect</strong>, with no need to quit the app.</p>
+            </article>
+            <article class='card'>
+              <h3>Single-session safe</h3>
+              <p>The UHD Jr allows one TCP session. The proxy refuses to open two to the same controller, waits a moment after disconnecting, and reports "port in use" if another client such as Zabbix already has it. It never interrupts that client.</p>
+            </article>
+            <article class='card'>
+              <h3>Honest cable</h3>
+              <p>COM9 looks unplugged (CTS, DSR and DCD low) until the controller has accepted the session, so NovaLCT doesn't start talking into nothing.</p>
+            </article>
+            <article class='card'>
+              <h3>Transparent</h3>
+              <p>Every byte is forwarded unchanged, in order, in both directions: no decoding, no framing, no added latency from batching. NovaLCT's serial settings are shown in the tray menu, for diagnosis.</p>
+            </article>
+            <article class='card'>
+              <h3>Keeps your ports safe</h3>
+              <p>New virtual ports get a number above every COM port in use or reserved on the PC, including unplugged USB devices. Ports belonging to other hardware, such as MCTRL300 USB connections, are never touched.</p>
+            </article>
+            <article class='card'>
+              <h3>Clear status</h3>
+              <p>A colour-coded tray icon, notifications on connect and disconnect, plain-English error messages, per-connection details (time, bytes, NovaLCT's settings) and a daily log file.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='workflow' class='section'>
+          <p class='section-label'>Workflow</p>
+          <h2>A typical session.</h2>
+          <div class='callout-stack'>
+            <div class='stage'><span class='stage-number'>1</span><div><h3>Pause monitoring</h3><p>Pause Zabbix polling for the controller you're about to work on. The proxy reminds you.</p></div></div>
+            <div class='stage'><span class='stage-number'>2</span><div><h3>Start the profile</h3><p>Right-click the tray icon, choose <strong>Start → COM9 → 192.168.10.50:5200</strong>, and wait for the green icon and the "COM9 connected" notification.</p></div></div>
+            <div class='stage'><span class='stage-number'>3</span><div><h3>Work in NovaLCT</h3><p>Use COM9 in NovaLCT as you would a locally connected controller.</p></div></div>
+            <div class='stage'><span class='stage-number'>4</span><div><h3>Disconnect and resume</h3><p>Choose <strong>COM9 → Disconnect</strong>, then resume Zabbix polling. The notification reminds you.</p></div></div>
+          </div>
+        </section>
+
+        <section id='next' class='section'>
+          <p class='section-label'>Next</p>
+          <h2>Where next.</h2>
+          <div class='link-list'>
+            <a href='use-cases.html'>See who it's for</a>
+            <a href='user-guide.html'>Install it and add a controller</a>
+            <a href='how-it-works.html'>Understand the safeguards</a>
+            <a href='troubleshooting.html'>Fix a problem</a>
+            <a href='faq.html'>Read the FAQ</a>
+            <a href='https://vcns.github.io/virtual-com/'>About the virtual COM driver</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class='site-footer'>
+      <p>NovaStar Proxy · © 2026 VCNS Tech Ltd · <a href='https://github.com/vcns/novastar-proxy/blob/main/LICENSE'>MS-PL licence</a> · Not affiliated with NovaStar</p>
+      <p><a href='user-guide.html'>User guide</a> · <a href='faq.html'>FAQ</a> · <a href='https://github.com/vcns/novastar-proxy'>Repository</a></p>
+    </footer>
+  </div>
+</body>
+</html>

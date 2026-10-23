@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang='en-GB'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>How it works · NovaStar Proxy</title>
+  <meta name='description' content='The technical detail behind NovaStar Proxy: the virtual COM driver, the connection lifecycle, single-session protection, transparent forwarding, COM port allocation, privileges and security.'>
+  <link rel='icon' href='favicon.ico'>
+  <link rel='stylesheet' href='styles.css'>
+</head>
+<body>
+  <a class='skip-link' href='#main'>Skip to content</a>
+  <div class='page-shell'>
+    <header class='hero'>
+      <div class='hero-copy'>
+        <p class='eyebrow'>NovaStar Proxy · How it works</p>
+        <h1>A careful bridge, not a clever one.</h1>
+        <p class='lede'>NovaStar Proxy deliberately knows nothing about NovaStar's protocol. Its job is to move bytes faithfully, and to protect the controller's single session while doing so. This page explains how.</p>
+      </div>
+      <aside class='hero-panel'>
+        <h2>Principles</h2>
+        <ul>
+          <li>Transparent: bytes in equal bytes out</li>
+          <li>On demand: connect only when asked</li>
+          <li>Conservative: never take a session another client holds</li>
+          <li>Least privilege: admin rights only to create or remove ports</li>
+        </ul>
+      </aside>
+    </header>
+
+    <div class='content-shell'>
+      <nav class='sidebar' aria-label='Documentation navigation'>
+        <div class='sidebar-group'>
+          <h3>Site</h3>
+          <ul>
+            <li><a href='index.html'>Home</a></li>
+            <li><a href='use-cases.html'>Use cases</a></li>
+            <li><a href='user-guide.html'>User guide</a></li>
+            <li><a href='how-it-works.html' aria-current='page'>How it works</a></li>
+            <li><a href='troubleshooting.html'>Troubleshooting</a></li>
+            <li><a href='faq.html'>FAQ</a></li>
+            <li><a href='https://github.com/vcns/novastar-proxy'>Repository</a></li>
+          </ul>
+        </div>
+        <div class='sidebar-group'>
+          <h3>On this page</h3>
+          <ul>
+            <li><a href='#components'>Components</a></li>
+            <li><a href='#driver'>The virtual COM port</a></li>
+            <li><a href='#lifecycle'>Connection lifecycle</a></li>
+            <li><a href='#single-session'>Single-session protection</a></li>
+            <li><a href='#forwarding'>Forwarding</a></li>
+            <li><a href='#failures'>Detecting failures</a></li>
+            <li><a href='#allocation'>COM port allocation</a></li>
+            <li><a href='#privileges'>Privileges</a></li>
+            <li><a href='#security'>Security</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <main id='main'>
+        <section id='components' class='section'>
+          <p class='section-label'>Architecture</p>
+          <h2>Four parts.</h2>
+          <div class='definition-grid'>
+            <div><dt>Tray interface</dt><dd>Notification-area icon, menu, Settings window, notifications and dialogs.</dd></div>
+            <div><dt>Configuration</dt><dd>Profiles and options in JSON, validated on every save and written atomically.</dd></div>
+            <div><dt>Transport</dt><dd>One session per started profile: TCP connection, in-use detection, byte forwarding, session locking and logging.</dd></div>
+            <div><dt>Virtual ports</dt><dd>The VCNS virtual COM driver, COM-number allocation, and a short-lived elevated helper that creates and removes ports.</dd></div>
+          </div>
+        </section>
+
+        <section id='driver' class='section'>
+          <p class='section-label'>Driver</p>
+          <h2>The virtual COM port.</h2>
+          <p>Windows applications can't create COM ports on their own; that takes a driver. NovaStar Proxy uses <a href='https://vcns.github.io/virtual-com/'>virtual-com</a>, VCNS's open-source user-mode serial driver. Each virtual port has two ends:</p>
+          <ul class='bullets'>
+            <li>the <strong>COM end</strong> (COM9), which NovaLCT opens like any serial port;</li>
+            <li>a hidden <strong>host end</strong>, which only the proxy opens.</li>
+          </ul>
+          <p>The driver runs in user mode, so it needs only a normal code-signing certificate, works with Secure Boot on, and a fault in it restarts its host process rather than stopping Windows. The proxy carries the signed driver package and installs it the first time a port is created.</p>
+          <p>The driver behaves like a real serial port towards NovaLCT: time-outs, events, purge, buffer status and modem lines all work. NovaLCT's baud rate and line settings are accepted and reported to the proxy, but don't affect the TCP link, which has no physical line settings.</p>
+        </section>
+
+        <section id='lifecycle' class='section'>
+          <p class='section-label'>Lifecycle</p>
+          <h2>What happens when you choose Start.</h2>
+          <div class='callout-stack'>
+            <div class='stage'><span class='stage-number'>1</span><div><h3>Check</h3><p>The profile must be enabled and valid, and nothing else in the proxy may be using the same COM port or controller.</p></div></div>
+            <div class='stage'><span class='stage-number'>2</span><div><h3>Resolve and lock</h3><p>The host name is resolved. The resulting addresses are locked to this session, so a second profile can't reach the same controller by a different name.</p></div></div>
+            <div class='stage'><span class='stage-number'>3</span><div><h3>Release interval</h3><p>If a session to this controller closed in the last two seconds (configurable), the proxy waits, giving the controller time to release it.</p></div></div>
+            <div class='stage'><span class='stage-number'>4</span><div><h3>Open the port</h3><p>The proxy opens the virtual port's host end, holding CTS, DSR and DCD low so NovaLCT still sees no device.</p></div></div>
+            <div class='stage'><span class='stage-number'>5</span><div><h3>Connect</h3><p>A TCP connection is made, with Nagle's algorithm off so small requests aren't delayed. If it isn't accepted within the connect timeout (5 s), the attempt fails with a clear reason.</p></div></div>
+            <div class='stage'><span class='stage-number'>6</span><div><h3>Check the session</h3><p>For 1.5 s the proxy watches for the controller closing the connection. That's what a UHD Jr does to a second client while another one holds its session.</p></div></div>
+            <div class='stage'><span class='stage-number'>7</span><div><h3>Raise the lines and forward</h3><p>CTS, DSR and DCD rise and bytes start flowing in both directions. The icon turns green.</p></div></div>
+            <div class='stage'><span class='stage-number'>8</span><div><h3>Disconnect</h3><p>The proxy half-closes the TCP connection, collects anything still in flight so the close is orderly, releases the port (the lines drop), and records the time for the release interval.</p></div></div>
+          </div>
+        </section>
+
+        <section id='single-session' class='section'>
+          <p class='section-label'>Safety</p>
+          <h2>Single-session protection.</h2>
+          <p>The UHD Jr's TCP port behaves as a single-session serial bridge: while one client is connected, it drops any other. Monitoring tools such as Zabbix use the same port. The proxy is built so that it can't cause a conflict silently.</p>
+          <div class='table-wrap'>
+            <table>
+              <thead><tr><th scope='col'>Risk</th><th scope='col'>Safeguard</th></tr></thead>
+              <tbody>
+                <tr><td>Two profiles opening the same controller</td><td>Refused at start. The lock matches the configured name and every resolved address.</td></tr>
+                <tr><td>Reconnecting before the controller has released the last session</td><td>Configurable release interval (default 2 s) after every disconnect.</td></tr>
+                <tr><td>Zabbix or another client already holds the session</td><td>Detected when the controller closes the new connection straight away, or before sending anything. Reported as <strong>Port in use</strong>. The other session is left alone.</td></tr>
+                <tr><td>The proxy competing with monitoring in the background</td><td>No automatic connection at start-up and no automatic reconnection, ever.</td></tr>
+                <tr><td>Forgetting to hand over</td><td>A reminder to pause polling before connecting, and to resume it after disconnecting.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id='forwarding' class='section'>
+          <p class='section-label'>Data</p>
+          <h2>Forwarding.</h2>
+          <ul class='bullets'>
+            <li>Two independent loops, one per direction, copy whatever arrives as soon as it arrives, up to 16 KB at a time.</li>
+            <li>There is no assumption that one read is one NovaStar message, and nothing is buffered to assemble messages.</li>
+            <li>Order is preserved in each direction; nothing is added, removed or changed.</li>
+            <li>Flow control is natural: if NovaLCT stops reading, the driver's buffer fills and the proxy stops reading from TCP until there's room.</li>
+            <li>Byte counts are kept for the menu and log. Payload bytes are logged only if you switch on hex logging.</li>
+          </ul>
+        </section>
+
+        <section id='failures' class='section'>
+          <p class='section-label'>Reliability</p>
+          <h2>Detecting failures.</h2>
+          <div class='table-wrap'>
+            <table>
+              <thead><tr><th scope='col'>Failure</th><th scope='col'>How it's detected</th><th scope='col'>Reported as</th></tr></thead>
+              <tbody>
+                <tr><td>Controller off or unreachable</td><td>No answer within the connect timeout, or a "network unreachable" error</td><td>No response / Unreachable</td></tr>
+                <tr><td>Nothing listening on the port</td><td>Connection refused</td><td>Refused</td></tr>
+                <tr><td>Host name doesn't resolve</td><td>DNS failure or time-out</td><td>Host not found</td></tr>
+                <tr><td>Another client holds the session</td><td>Controller closes the connection within the in-use window, or before sending any data</td><td>Port in use</td></tr>
+                <tr><td>Controller closes the session later</td><td>End of stream after data has flowed</td><td>Closed by controller</td></tr>
+                <tr><td>Network drops while idle</td><td>TCP keep-alive after 10 s idle, probing every 2 s, 5 tries</td><td>Connection lost (within about 30 s)</td></tr>
+                <tr><td>Network drops while sending</td><td>Retransmission limit of 30 s</td><td>Connection lost</td></tr>
+                <tr><td>Virtual port missing, not running or busy</td><td>The port won't open</td><td>Virtual port error</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Network operations never run on the user-interface thread, so the menu and Settings stay responsive while connections start, run and fail. One failing profile doesn't affect others.</p>
+        </section>
+
+        <section id='allocation' class='section'>
+          <p class='section-label'>Ports</p>
+          <h2>COM port allocation.</h2>
+          <p>Before suggesting a number, the proxy reads every source Windows uses to record COM ports:</p>
+          <ul class='bullets'>
+            <li>ports present now (<code>SERIALCOMM</code>);</li>
+            <li>numbers reserved in the COM Name Arbiter database, which includes devices that are unplugged;</li>
+            <li>the <code>PortName</code> of every known device;</li>
+            <li>existing virtual ports.</li>
+          </ul>
+          <p>A new port gets the next number above the highest of all of these, and COM1 is always treated as taken. Ports that belong to other hardware can't be chosen at all, and the proxy never opens, renames or reconfigures them.</p>
+        </section>
+
+        <section id='privileges' class='section'>
+          <p class='section-label'>Privileges</p>
+          <h2>Admin rights only when needed.</h2>
+          <p>The tray app always runs as a normal user, and starting and stopping connections needs no special rights. Creating or removing virtual ports, and installing the driver, change devices. For those, the proxy launches a second, elevated copy of itself with the job written to a file. You approve one Windows prompt, the helper makes the changes and reports back, and it exits.</p>
+        </section>
+
+        <section id='security' class='section'>
+          <p class='section-label'>Security</p>
+          <h2>Security model.</h2>
+          <ul class='bullets'>
+            <li>Outgoing connections only, to the controllers you configure, and only when you start them.</li>
+            <li>No listening sockets, no remote commands, no firewall changes.</li>
+            <li>Configuration values are validated before any connection.</li>
+            <li>The TCP link is <strong>not encrypted</strong>, and NovaStar's protocol has no authentication of its own. Use it over a trusted network or a VPN.</li>
+            <li>Logs record connection metadata, not payloads, unless you switch on hex logging.</li>
+            <li>No credentials are stored.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <footer class='site-footer'>
+      <p>NovaStar Proxy · © 2026 VCNS Tech Ltd · <a href='https://github.com/vcns/novastar-proxy/blob/main/LICENSE'>MS-PL licence</a> · Not affiliated with NovaStar</p>
+      <p><a href='index.html'>Home</a> · <a href='faq.html'>FAQ</a> · <a href='https://github.com/vcns/novastar-proxy'>Repository</a></p>
+    </footer>
+  </div>
+</body>
+</html>

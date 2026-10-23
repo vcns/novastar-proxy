@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang='en-GB'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Use cases · NovaStar Proxy</title>
+  <meta name='description' content='Who uses NovaStar Proxy and how: remote configuration of LED screens, managing many controllers, working alongside Zabbix monitoring, and out-of-hours support.'>
+  <link rel='icon' href='favicon.ico'>
+  <link rel='stylesheet' href='styles.css'>
+</head>
+<body>
+  <a class='skip-link' href='#main'>Skip to content</a>
+  <div class='page-shell'>
+    <header class='hero'>
+      <div class='hero-copy'>
+        <p class='eyebrow'>NovaStar Proxy · Use cases</p>
+        <h1>Less travel, same tools.</h1>
+        <p class='lede'>NovaStar Proxy is for teams who look after NovaStar-driven LED screens they can't easily get to: integrators, AV and IT support teams, rental companies and venue operators. They use the NovaLCT they already know, from wherever they are.</p>
+      </div>
+      <aside class='hero-panel'>
+        <h2>Typical users</h2>
+        <ul>
+          <li>AV integrators supporting installed screens</li>
+          <li>IT and facilities teams running digital signage estates</li>
+          <li>Venue and event operations staff</li>
+          <li>Support engineers on call out of hours</li>
+        </ul>
+      </aside>
+    </header>
+
+    <div class='content-shell'>
+      <nav class='sidebar' aria-label='Documentation navigation'>
+        <div class='sidebar-group'>
+          <h3>Site</h3>
+          <ul>
+            <li><a href='index.html'>Home</a></li>
+            <li><a href='use-cases.html' aria-current='page'>Use cases</a></li>
+            <li><a href='user-guide.html'>User guide</a></li>
+            <li><a href='how-it-works.html'>How it works</a></li>
+            <li><a href='troubleshooting.html'>Troubleshooting</a></li>
+            <li><a href='faq.html'>FAQ</a></li>
+            <li><a href='https://github.com/vcns/novastar-proxy'>Repository</a></li>
+          </ul>
+        </div>
+        <div class='sidebar-group'>
+          <h3>On this page</h3>
+          <ul>
+            <li><a href='#remote'>Remote configuration</a></li>
+            <li><a href='#fleet'>Many controllers</a></li>
+            <li><a href='#monitoring'>Alongside monitoring</a></li>
+            <li><a href='#support'>Support and diagnosis</a></li>
+            <li><a href='#mixed'>Mixed estates</a></li>
+            <li><a href='#limits'>What it isn't for</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <main id='main'>
+        <section id='remote' class='section'>
+          <p class='section-label'>Use case</p>
+          <h2>Configure a screen on another site.</h2>
+          <p>A screen needs its brightness schedule adjusted, its receiving-card configuration checked, or a setting confirmed after a fault report. Instead of sending an engineer, connect to the site's controller over the network or a VPN and open NovaLCT as usual.</p>
+          <ul class='bullets'>
+            <li>No change to the controller: it already listens on its TCP port.</li>
+            <li>No software on site: the proxy runs on your PC.</li>
+            <li>NovaLCT behaves as it would over a local connection, because it really is talking to a serial port.</li>
+          </ul>
+        </section>
+
+        <section id='fleet' class='section'>
+          <p class='section-label'>Use case</p>
+          <h2>Look after many controllers from one PC.</h2>
+          <p>Add a profile for each controller. Each gets its own virtual COM port, numbered above every port already on the PC, so controllers never share a port and the mapping stays fixed: COM9 is always the main hall, COM10 always the foyer. Connect to whichever one you need, or to several different controllers at once.</p>
+          <div class='table-wrap'>
+            <table>
+              <thead><tr><th scope='col'>Enabled</th><th scope='col'>Target Server</th><th scope='col'>Target Port</th><th scope='col'>Local COM Port</th></tr></thead>
+              <tbody>
+                <tr><td>☑</td><td>192.168.10.50</td><td>5200</td><td>COM9</td></tr>
+                <tr><td>☑</td><td>192.168.10.51</td><td>5200</td><td>COM10</td></tr>
+                <tr><td>☐</td><td>controller.example.net</td><td>5200</td><td>COM11</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class='section-note'>Illustrative values. Disabled profiles stay saved but aren't offered under Start.</p>
+        </section>
+
+        <section id='monitoring' class='section'>
+          <p class='section-label'>Use case</p>
+          <h2>Work alongside Zabbix monitoring.</h2>
+          <div class='section-grid'>
+            <div>
+              <p>Many estates poll their controllers with Zabbix or a similar system over the same TCP port NovaLCT needs. The UHD Jr accepts one session at a time and drops any second client, so monitoring and configuration have to take turns.</p>
+              <p>NovaStar Proxy makes that handover explicit and safe:</p>
+              <ul class='bullets'>
+                <li>It reminds you to pause polling before each connection.</li>
+                <li>If polling is still running, it reports <strong>Port in use</strong> rather than fighting for the session, and leaves the existing session untouched.</li>
+                <li>It never reconnects on its own, so it can't silently compete with your monitoring.</li>
+                <li>When you disconnect, it closes the session cleanly and reminds you to resume polling.</li>
+              </ul>
+            </div>
+            <div class='callout'>
+              <h3>No changes to monitoring</h3>
+              <p>The proxy doesn't touch Zabbix: no configuration, schedules or templates. Pausing and resuming polling stays part of your normal procedure.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id='support' class='section'>
+          <p class='section-label'>Use case</p>
+          <h2>Support and diagnosis from a distance.</h2>
+          <p>When a screen misbehaves out of hours, an on-call engineer can connect over the VPN and use NovaLCT's diagnostic views to see what the controller reports, before deciding whether anyone needs to go to site. Every connection is logged with its target, outcome and bytes transferred, and NovaLCT's serial settings are recorded. Byte-level logging can be switched on temporarily when a problem needs deeper investigation.</p>
+        </section>
+
+        <section id='mixed' class='section'>
+          <p class='section-label'>Use case</p>
+          <h2>Mixed USB and network estates.</h2>
+          <p>A management PC often has controllers on USB too, each with its own COM port from NovaStar's USB driver. NovaStar Proxy recognises those ports and never uses, renames or reconfigures them, and new virtual ports are numbered above them. NovaLCT can use local and remote controllers side by side.</p>
+        </section>
+
+        <section id='limits' class='section'>
+          <p class='section-label'>Limits</p>
+          <h2>What it isn't for.</h2>
+          <div class='card-grid'>
+            <article class='card'>
+              <h3>Not a remote-access server</h3>
+              <p>It makes outgoing connections only, to controllers you list. It doesn't let anyone connect in, and it doesn't secure the link: use a trusted network or a VPN.</p>
+            </article>
+            <article class='card'>
+              <h3>Not a NovaLCT replacement</h3>
+              <p>It has no screen-management features of its own and doesn't read or write controller settings itself. NovaLCT does that.</p>
+            </article>
+            <article class='card'>
+              <h3>Not automatic</h3>
+              <p>It doesn't discover controllers, reconnect by itself, or pause and resume Zabbix for you. Those are deliberate choices to keep the controller's single session predictable.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class='site-footer'>
+      <p>NovaStar Proxy · © 2026 VCNS Tech Ltd · <a href='https://github.com/vcns/novastar-proxy/blob/main/LICENSE'>MS-PL licence</a> · Not affiliated with NovaStar</p>
+      <p><a href='index.html'>Home</a> · <a href='user-guide.html'>User guide</a> · <a href='https://github.com/vcns/novastar-proxy'>Repository</a></p>
+    </footer>
+  </div>
+</body>
+</html>

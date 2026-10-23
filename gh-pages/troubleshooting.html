@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang='en-GB'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Troubleshooting · NovaStar Proxy</title>
+  <meta name='description' content='What NovaStar Proxy messages mean and how to fix them: port in use, refused, no response, virtual port not running (Code 52), NovaLCT not seeing the port, and collecting diagnostics.'>
+  <link rel='icon' href='favicon.ico'>
+  <link rel='stylesheet' href='styles.css'>
+</head>
+<body>
+  <a class='skip-link' href='#main'>Skip to content</a>
+  <div class='page-shell'>
+    <header class='hero'>
+      <div class='hero-copy'>
+        <p class='eyebrow'>NovaStar Proxy · Troubleshooting</p>
+        <h1>Every failure says why.</h1>
+        <p class='lede'>When a connection fails, NovaStar Proxy tells you what happened and what to check. This page explains each message in more detail, and covers the problems that don't produce one.</p>
+      </div>
+      <aside class='hero-panel'>
+        <h2>Where to look</h2>
+        <ul>
+          <li>The notification or message that appeared</li>
+          <li>Hover over the profile under <strong>Start</strong> for the last reason</li>
+          <li>The <em>Virtual Port</em> column in Settings</li>
+          <li><strong>Settings → Open log file</strong> for the full record</li>
+        </ul>
+      </aside>
+    </header>
+
+    <div class='content-shell'>
+      <nav class='sidebar' aria-label='Documentation navigation'>
+        <div class='sidebar-group'>
+          <h3>Site</h3>
+          <ul>
+            <li><a href='index.html'>Home</a></li>
+            <li><a href='use-cases.html'>Use cases</a></li>
+            <li><a href='user-guide.html'>User guide</a></li>
+            <li><a href='how-it-works.html'>How it works</a></li>
+            <li><a href='troubleshooting.html' aria-current='page'>Troubleshooting</a></li>
+            <li><a href='faq.html'>FAQ</a></li>
+            <li><a href='https://github.com/vcns/novastar-proxy'>Repository</a></li>
+          </ul>
+        </div>
+        <div class='sidebar-group'>
+          <h3>On this page</h3>
+          <ul>
+            <li><a href='#messages'>Connection messages</a></li>
+            <li><a href='#in-use'>Port in use</a></li>
+            <li><a href='#not-running'>Created but not running</a></li>
+            <li><a href='#ports'>Port problems</a></li>
+            <li><a href='#novalct'>NovaLCT problems</a></li>
+            <li><a href='#app'>The app itself</a></li>
+            <li><a href='#diagnostics'>Collecting diagnostics</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <main id='main'>
+        <section id='messages' class='section'>
+          <p class='section-label'>Reference</p>
+          <h2>Connection messages.</h2>
+          <p>The tray menu shows the short form, such as "Last attempt: refused". The notification and the log give the full message.</p>
+          <div class='table-wrap'>
+            <table>
+              <thead><tr><th scope='col'>Short form</th><th scope='col'>What it means</th><th scope='col'>What to do</th></tr></thead>
+              <tbody>
+                <tr><td><strong>In use</strong></td><td>The controller accepted the connection and then closed it, or another profile in the proxy is already connected to it.</td><td>See <a href='#in-use'>Port in use</a>.</td></tr>
+                <tr><td><strong>Refused</strong></td><td>The host answered, but nothing is accepting connections on that port.</td><td>Check the Target Port (normally 5200) and that you have the right address. Check the controller's network settings in NovaLCT locally if it was recently reconfigured.</td></tr>
+                <tr><td><strong>Timed out</strong> ("No response")</td><td>Nothing answered within the connect timeout.</td><td>Check the controller is on, the address is right, and this PC can reach it: VPN connected, routes and firewalls allow TCP to that port. Try <code>Test-NetConnection 192.168.10.50 -Port 5200</code> in PowerShell. On a slow link, raise the connect timeout.</td></tr>
+                <tr><td><strong>Unreachable</strong></td><td>Windows has no route to that network.</td><td>Connect the VPN, or check this PC's network connection.</td></tr>
+                <tr><td><strong>Host not found</strong></td><td>The host name didn't resolve.</td><td>Check the spelling, try the IP address, and check this PC's DNS (for example whether the name only resolves over the VPN).</td></tr>
+                <tr><td><strong>Virtual port error</strong></td><td>The proxy couldn't open its end of the virtual port.</td><td>Check the profile's <em>Virtual Port</em> status in Settings. See <a href='#ports'>Port problems</a>.</td></tr>
+                <tr><td><strong>Closed by controller</strong></td><td>After working normally, the controller ended the session.</td><td>Usually a controller restart, or another client taking over. Start again when it's ready.</td></tr>
+                <tr><td><strong>Connection lost</strong></td><td>The network stopped carrying traffic, or the connection was reset.</td><td>Check the VPN or network. The proxy detects a silent drop within about 30 seconds. Start again when the link is back; it never reconnects on its own.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id='in-use' class='section'>
+          <p class='section-label'>Most common</p>
+          <h2>Port in use.</h2>
+          <p>A UHD Jr serves one TCP client at a time. A second client is connected briefly and then dropped. The proxy spots this within the in-use detection window (1.5 s by default) and reports it, rather than letting NovaLCT start talking to a connection that is about to close.</p>
+          <div class='section-grid'>
+            <div>
+              <h3>"…accepted the connection and then closed it straight away"</h3>
+              <ul class='bullets'>
+                <li>Pause Zabbix, or any other monitoring, for this controller.</li>
+                <li>Check no colleague is connected with NovaLCT or another proxy.</li>
+                <li>Check no other software on this PC, such as a script or a second tool, holds a connection.</li>
+                <li>Wait a few seconds after pausing, then start again.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>"…is already connected through COMx in this application"</h3>
+              <p>Another profile is connected to the same controller, perhaps under a different name or address. Disconnect that one first. The proxy refuses the second connection so it can't take the session from the first.</p>
+            </div>
+          </div>
+          <div class='callout'>
+            <h3>The proxy never takes a session</h3>
+            <p>Reporting "in use" doesn't disturb whoever holds the session; the controller dropped the proxy, not them. If you get "in use" with nothing else connected, the controller may still be releasing a previous session. Wait, or raise the release interval in Settings.</p>
+          </div>
+        </section>
+
+        <section id='not-running' class='section'>
+          <p class='section-label'>Ports</p>
+          <h2>"Created but not running" (Code 52).</h2>
+          <p>The port was created, but Windows hasn't started its driver, so NovaLCT can't see it. In <strong>Device Manager → Ports (COM &amp; LPT)</strong>, <em>VCNS Virtual COM Port (COM9)</em> has a warning icon. Open it to see the problem code.</p>
+          <div class='table-wrap'>
+            <table>
+              <thead><tr><th scope='col'>Code</th><th scope='col'>Cause</th><th scope='col'>Fix</th></tr></thead>
+              <tbody>
+                <tr><td>52</td><td>Windows didn't accept the driver's signature. With a test build, this PC doesn't trust the test certificate.</td><td>Do the <a href='user-guide.html#test-certificate'>test certificate step</a>, then in Device Manager right-click the port and choose <strong>Uninstall device</strong>. Create the port again from Settings.</td></tr>
+                <tr><td>10 or 31</td><td>The driver didn't start, or wasn't installed completely.</td><td>Right-click the port, choose <strong>Uninstall device</strong>, and create it again from Settings. If it recurs, collect the <a href='#diagnostics'>diagnostics</a> and report it.</td></tr>
+                <tr><td>22</td><td>The device is disabled.</td><td>Right-click and choose <strong>Enable device</strong>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class='section-note'>Production-signed releases are trusted by Windows automatically, without the test certificate.</p>
+        </section>
+
+        <section id='ports' class='section'>
+          <p class='section-label'>Ports</p>
+          <h2>Other port problems.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>"COM9 isn't a virtual COM port yet"</h3>
+              <p>The profile's COM port hasn't been created. Open <strong>Settings → GUI</strong> and choose <strong>Create missing virtual ports…</strong>.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"Administrator approval was declined"</h3>
+              <p>You chose No at the Windows prompt, or it timed out. Nothing was changed. Choose <strong>Create missing virtual ports…</strong> to try again. If your account can't approve administrator prompts, ask IT to approve it once; after that, everyday use needs no special rights.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"⚠ Not available: in use by another device"</h3>
+              <p>That COM number belongs to real hardware, such as a USB adapter or an MCTRL300, even if it's unplugged. Choose a number from the drop-down instead; the suggestions are always free.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"No virtual port driver"</h3>
+              <p>This build doesn't include the VCNS driver, and com0com isn't installed. Use an official release, which includes the driver.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"The virtual serial port COM9 is already open in another program"</h3>
+              <p>Only for manual pairs and com0com: another program has the proxy's end of the pair open. Close it, or check the Proxy-side Port isn't the port NovaLCT uses.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Some virtual port changes failed</h3>
+              <p>The dialog's <strong>Show details</strong> section, and the log, record each step. Common causes are a port number that was claimed by a device plugged in at the same moment, and a pending restart after a driver update.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='novalct' class='section'>
+          <p class='section-label'>NovaLCT</p>
+          <h2>NovaLCT problems.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>NovaLCT doesn't list COM9</h3>
+              <p>Check COM9 appears in Device Manager under <em>Ports (COM &amp; LPT)</em> with no warning. Then restart NovaLCT: it may only scan for ports when it starts.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>NovaLCT lists COM9 but finds no controller</h3>
+              <p>Start the profile first and wait for the green icon. Until then, COM9 is a port with nothing attached. Then search again in NovaLCT. The tray menu's connection submenu shows whether NovaLCT opened the port and at what settings.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>NovaLCT stops responding part-way through</h3>
+              <p>Check the tray menu. If the connection dropped, the notification gives the reason; the controller may have restarted, or the network may have failed. Start again, then reconnect in NovaLCT.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Does the baud rate matter?</h3>
+              <p>No. NovaLCT's serial settings are accepted and shown, but the link to the controller is TCP, so any baud rate works.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='app' class='section'>
+          <p class='section-label'>Application</p>
+          <h2>The app itself.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>I can't see the tray icon</h3>
+              <p>Click the <strong>^</strong> arrow by the clock. To keep it visible, go to Windows <strong>Settings → Personalisation → Taskbar → Other system tray icons</strong> and turn on NovaStar Proxy.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Starting the .exe again does nothing</h3>
+              <p>Only one copy runs at a time. Starting it again opens the running copy's Settings window instead.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Windows SmartScreen warns about the program</h3>
+              <p>Until releases carry a production code-signing certificate, SmartScreen may warn the first time. Check the file came from the official releases, then choose <strong>More info → Run anyway</strong>. Right-click the .exe, choose <strong>Properties</strong> and tick <strong>Unblock</strong> to stop it recurring.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"Can't start COMx" when choosing Start</h3>
+              <p>The profile is invalid, for example after editing <code>config.json</code> by hand. The message lists the problems; fix them in <strong>Settings → GUI</strong>.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Settings won't save</h3>
+              <p>The message lists each problem by row. The usual causes are two rows sharing a COM port or a controller, and trying to change a connected profile. Disconnect it first.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='diagnostics' class='section'>
+          <p class='section-label'>Support</p>
+          <h2>Collecting diagnostics.</h2>
+          <ol class='steps'>
+            <li>Note the time, the COM port and the message you saw.</li>
+            <li>Choose <strong>Settings → Open log folder</strong> and take today's <code>novastar-proxy-YYYYMMDD.log</code>.</li>
+            <li>For port problems, add a screenshot of the port's <strong>General</strong> tab in Device Manager.</li>
+            <li>For data problems, switch on <strong>Log forwarded data in hex</strong>, reproduce the problem once, and switch it off again. The hex log can include controller configuration, so review it before sharing.</li>
+            <li>Open an issue on the <a href='https://github.com/vcns/novastar-proxy/issues'>repository</a> with what you collected. Remove any addresses or names you don't want public.</li>
+          </ol>
+        </section>
+      </main>
+    </div>
+
+    <footer class='site-footer'>
+      <p>NovaStar Proxy · © 2026 VCNS Tech Ltd · <a href='https://github.com/vcns/novastar-proxy/blob/main/LICENSE'>MS-PL licence</a> · Not affiliated with NovaStar</p>
+      <p><a href='index.html'>Home</a> · <a href='faq.html'>FAQ</a> · <a href='https://github.com/vcns/novastar-proxy'>Repository</a></p>
+    </footer>
+  </div>
+</body>
+</html>
