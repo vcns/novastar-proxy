@@ -51,6 +51,7 @@
             <li><a href='#ports'>Port problems</a></li>
             <li><a href='#novalct'>NovaLCT problems</a></li>
             <li><a href='#app'>The app itself</a></li>
+            <li><a href='#server'>Server mode</a></li>
             <li><a href='#diagnostics'>Collecting diagnostics</a></li>
           </ul>
         </div>
@@ -197,6 +198,41 @@
             <article class='faq-item'>
               <h3>Settings won't save</h3>
               <p>The message lists each problem by row. The usual causes are two rows sharing a COM port or a controller, and trying to change a connected profile. Disconnect it first.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id='server' class='section'>
+          <p class='section-label'>Server mode</p>
+          <h2>Shared USB controllers.</h2>
+          <div class='faq-list'>
+            <article class='faq-item'>
+              <h3>"Server mode … must be in a folder only administrators can change"</h3>
+              <p>The service runs the program file itself, so it must be somewhere standard users can't replace it. Move <code>NovaStarProxy.exe</code> to <code>C:\Program Files\NovaStar Proxy</code>, start it from there, and save the Server ports page again.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>A client gets "Port in use" but nobody seems connected</h3>
+              <p>Check the tray's <strong>Server</strong> entry on the management PC: it shows who has each port and who was last turned away. Zabbix polls hold the port briefly each time; pause polling while you work.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"Listening; last client: COM3 isn't present"</h3>
+              <p>A client connected, but the controller wasn't there: check its USB cable and power. The port keeps listening, and the next client gets the controller once it's back.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"COM3 is already open in another program"</h3>
+              <p>Something on the management PC, often NovaLCT itself, has the COM port open. Close it. A COM port can only be used by one program at a time, so local NovaLCT and network clients take turns.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"Not listening: TCP port … is already in use" or "… isn't one of this PC's addresses"</h3>
+              <p>Another program uses that TCP port, or the listen address has changed (for example after a DHCP change). Choose another port or the current address on the Server ports page. The service retries every 10 seconds, so it recovers by itself once the address is back.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Clients time out connecting to the shared port</h3>
+              <p>Check the client's address is in <strong>Allowed Clients</strong>, since the firewall rule only lets those through. Then try <code>Test-NetConnection &lt;management PC&gt; -Port 5203</code> from the client, and check no other firewall between them blocks the port.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>Server log</h3>
+              <p>The service writes its own log to <code>%ProgramData%\NovaStarProxy\service\logs</code>: every client, every turned-away connection, and every COM port problem. Open it from the tray's <strong>Server → Open server log folder</strong>.</p>
             </article>
           </div>
         </section>

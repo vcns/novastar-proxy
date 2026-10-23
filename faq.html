@@ -78,8 +78,8 @@
               <p>NovaStar Proxy is the bridge's NovaStar edition. The <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a> is the general-purpose application, for any device with a raw TCP serial port. NovaStar Proxy is the same application with NovaLCT wording, port 5200 as the default, and the Zabbix reminder. Fixes and improvements to the bridge reach NovaStar Proxy too.</p>
             </article>
             <article class='faq-item'>
-              <h3>Will it be able to share USB-attached controllers on the network?</h3>
-              <p>That's planned for the bridge as <a href='https://vcns.github.io/virtual-com/bridge.html#server-mode'>server mode</a>. MCTRL300s on a management PC's COM ports would each listen on their own TCP port, behaving like a UHD Jr on port 5200, so NovaStar Proxy and Zabbix could reach them over the network the same way. It isn't available yet.</p>
+              <h3>Can it share USB-attached controllers on the network?</h3>
+              <p>Yes, with server mode. MCTRL300s on a management PC's COM ports each listen on their own TCP port (COM3 on 5203, COM4 on 5204 and so on), behaving like a UHD Jr on port 5200. NovaStar Proxy on other PCs, and Zabbix, reach them the same way they reach a UHD Jr. See <a href='user-guide.html#sharing'>Sharing USB controllers</a>.</p>
             </article>
             <article class='faq-item'>
               <h3>Do I still need NovaLCT?</h3>
@@ -187,7 +187,7 @@
             </article>
             <article class='faq-item'>
               <h3>Does it open any ports or accept incoming connections?</h3>
-              <p>No. It only makes outgoing connections, to controllers you've configured, when you start them. It doesn't listen on the network or change the firewall.</p>
+              <p>Not unless you turn on server mode. Normally it only makes outgoing connections, to controllers you've configured, when you start them. Server mode, which is off by default, makes each shared COM port listen on one address for listed clients only, and adds firewall rules limited to them.</p>
             </article>
             <article class='faq-item'>
               <h3>Does it send data anywhere else?</h3>
@@ -199,7 +199,7 @@
             </article>
             <article class='faq-item'>
               <h3>Why does it need administrator rights?</h3>
-              <p>Only to create or remove virtual ports and install their driver, because those add or remove devices. Each change asks once, through a short-lived helper. The app itself, and starting and stopping connections, run as a normal user.</p>
+              <p>Only to create or remove virtual ports and install their driver, which add or remove devices, and to change server mode, which installs a service and firewall rules. Each change asks once, through a short-lived helper. The app itself, and starting and stopping connections, run as a normal user.</p>
             </article>
           </div>
         </section>
@@ -249,7 +249,7 @@
             </article>
             <article class='faq-item'>
               <h3>Can it run as a Windows service?</h3>
-              <p>No. It's a per-user tray app, by design: connections are started by a person, for a NovaLCT session on the same desktop.</p>
+              <p>Client connections, no: they're started by a person, for a NovaLCT session on the same desktop, so they live in the tray app. Server mode, yes: sharing a PC's COM ports runs as the <em>NovaStar Proxy server</em> service, so the ports stay available with nobody logged in.</p>
             </article>
             <article class='faq-item'>
               <h3>Where do I report a problem or request a feature?</h3>

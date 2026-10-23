@@ -53,6 +53,7 @@
             <li><a href='#failures'>Detecting failures</a></li>
             <li><a href='#allocation'>COM port allocation</a></li>
             <li><a href='#privileges'>Privileges</a></li>
+            <li><a href='#server-mode'>Server mode</a></li>
             <li><a href='#security'>Security</a></li>
           </ul>
         </div>
@@ -168,12 +169,30 @@
           <p>The tray app always runs as a normal user, and starting and stopping connections needs no special rights. Creating or removing virtual ports, and installing the driver, change devices. For those, the proxy launches a second, elevated copy of itself with the job written to a file. You approve one Windows prompt, the helper makes the changes and reports back, and it exits.</p>
         </section>
 
+        <section id='server-mode' class='section'>
+          <p class='section-label'>Server mode</p>
+          <h2>Sharing controllers the way a UHD Jr does.</h2>
+          <p>In server mode the proxy works in reverse: a controller on one of this PC's COM ports, such as an MCTRL300 on USB, is shared on a TCP port. Each shared port copies the UHD Jr's behaviour on port 5200, so everything that works with a UHD Jr works with it.</p>
+          <div class='table-wrap'>
+            <table>
+              <thead><tr><th scope='col'>UHD Jr on 5200</th><th scope='col'>Shared COM port</th></tr></thead>
+              <tbody>
+                <tr><td>Raw TCP, no handshake</td><td>Raw TCP, no handshake; bytes pass unchanged</td></tr>
+                <tr><td>One session; a second client is dropped</td><td>One client; any other is accepted and closed straight away, so NovaStar Proxy reports <strong>Port in use</strong></td></tr>
+                <tr><td>Always available</td><td>A Windows service, available with nobody logged in; the COM port itself is open only while a client is connected</td></tr>
+                <tr><td>Port 5200</td><td>5200 + the COM number: COM3 on 5203, COM8 on 5208</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The serial settings are fixed per port, because a TCP client has no way to set them. Each port listens on one chosen address and serves only listed clients, enforced by the service and by a firewall rule limited to them. The service runs as the low-privilege LocalService account, and its settings, in <code>%ProgramData%\NovaStarProxy</code>, can only be changed by administrators. Changing them goes through the same one-prompt helper as creating ports. Full details are on the <a href='https://vcns.github.io/virtual-com/bridge.html#server-mode'>bridge's server mode page</a>.</p>
+        </section>
+
         <section id='security' class='section'>
           <p class='section-label'>Security</p>
           <h2>Security model.</h2>
           <ul class='bullets'>
-            <li>Outgoing connections only, to the controllers you configure, and only when you start them.</li>
-            <li>No listening sockets, no remote commands, no firewall changes.</li>
+            <li>Outgoing connections only, to the controllers you configure, and only when you start them, unless you switch on server mode.</li>
+            <li>No listening sockets, no remote commands and no firewall changes, unless you switch on server mode. Then each shared port listens on one address, for listed clients only, with a firewall rule limited to them.</li>
             <li>Configuration values are validated before any connection.</li>
             <li>The TCP link is <strong>not encrypted</strong>, and NovaStar's protocol has no authentication of its own. Use it over a trusted network or a VPN.</li>
             <li>Logs record connection metadata, not payloads, unless you switch on hex logging.</li>

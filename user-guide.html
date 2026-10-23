@@ -54,6 +54,7 @@
             <li><a href='#tray'>The tray menu</a></li>
             <li><a href='#settings'>Settings reference</a></li>
             <li><a href='#several'>Several controllers</a></li>
+            <li><a href='#sharing'>Sharing USB controllers</a></li>
             <li><a href='#logs'>Logs and diagnostics</a></li>
             <li><a href='#upgrade'>Upgrading</a></li>
             <li><a href='#uninstall'>Uninstalling</a></li>
@@ -263,6 +264,29 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           <h2>Several controllers.</h2>
           <p>Add one profile per controller; each gets its own COM port. You can connect to several <em>different</em> controllers at the same time. The proxy refuses a second connection to the <em>same</em> controller, whether you reach it by IP address or by host name, because the controller only supports one session.</p>
           <p>To remove a controller, select its row, choose <strong>Remove</strong> and <strong>Save</strong>. The proxy offers to remove the virtual port no profile uses any more, freeing its number.</p>
+        </section>
+
+        <section id='sharing' class='section'>
+          <p class='section-label'>Server mode</p>
+          <h2>Sharing USB controllers on the network.</h2>
+          <p>MCTRL300s and other controllers on a management PC's USB ports can only be reached from that PC. Server mode shares them: each COM port listens on its own TCP port and behaves exactly like a UHD Jr on port 5200. NovaStar Proxy on any other PC can then reach them, and so can Zabbix. COM3 is shared on <strong>5203</strong>, COM4 on <strong>5204</strong>, and so on.</p>
+          <h3>On the PC with the controllers</h3>
+          <ol class='steps'>
+            <li>Install NovaStar Proxy in <code>C:\Program Files\NovaStar Proxy</code> and run it from there. Server mode runs it as a Windows service, so it won't work from another folder.</li>
+            <li>Close NovaLCT on this PC, and anything else that opens the controllers' COM ports. A COM port can only be open in one program at a time.</li>
+            <li>Open <strong>Settings → GUI</strong>, choose the <strong>Server ports</strong> tab and tick <strong>Share COM ports on the network</strong>.</li>
+            <li>Choose <strong>Add</strong> for each controller. Each row suggests the next COM port, TCP port 5200 + the COM number, this PC's address, and its subnet as the allowed clients.</li>
+            <li>Under <strong>Allowed Clients</strong>, list the PCs that may connect, such as engineers' workstations and the Zabbix server or proxy. Leave the serial settings at 115200 8N1 unless your controllers use others.</li>
+            <li>Choose <strong>Save</strong> and approve the Windows prompt. The service starts, and the firewall allows only the listed clients.</li>
+            <li>Check each row's <strong>Status</strong> says <strong>Listening</strong>. The tray menu's <strong>Server</strong> entry shows the same.</li>
+          </ol>
+          <h3>On another PC</h3>
+          <p>Add a profile as usual, with the management PC as <strong>Target Server</strong> and the shared port, e.g. <strong>5203</strong>, as <strong>Target Port</strong>. Start it and use NovaLCT exactly as you would with a UHD Jr.</p>
+          <div class='callout'>
+            <h3>Zabbix</h3>
+            <p>A shared MCTRL300 looks to Zabbix like a UHD Jr: the same single-session TCP behaviour, on a different port. Point a copy of the UHD Jr's checks at the management PC and port 5203. Some items may need adjusting if the MCTRL300 answers differently. The usual rule still applies: while Zabbix polls, NovaStar Proxy reports <strong>Port in use</strong>, so pause polling before you connect.</p>
+          </div>
+          <p>The full reference, including what server mode changes on the PC and how to switch it off, is on the <a href='https://vcns.github.io/virtual-com/bridge.html#server-mode'>VCNS Virtual COM Bridge</a> page.</p>
         </section>
 
         <section id='logs' class='section'>

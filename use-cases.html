@@ -115,6 +115,7 @@
           <p class='section-label'>Use case</p>
           <h2>Mixed USB and network estates.</h2>
           <p>A management PC often has controllers on USB too, each with its own COM port from NovaStar's USB driver. NovaStar Proxy recognises those ports and never uses, renames or reconfigures them, and new virtual ports are numbered above them. NovaLCT can use local and remote controllers side by side.</p>
+          <p>With <a href='user-guide.html#sharing'>server mode</a>, those USB controllers stop being tied to that one PC. Each is shared on its own TCP port (an MCTRL300 on COM3 becomes 5203) and behaves like a UHD Jr on 5200. Engineers reach it from their own PCs with NovaStar Proxy, and Zabbix monitors it over the network with the same kind of checks it uses for the UHD Jr.</p>
         </section>
 
         <section id='limits' class='section'>
@@ -122,8 +123,8 @@
           <h2>What it isn't for.</h2>
           <div class='card-grid'>
             <article class='card'>
-              <h3>Not a remote-access server</h3>
-              <p>It makes outgoing connections only, to controllers you list. It doesn't let anyone connect in, and it doesn't secure the link: use a trusted network or a VPN.</p>
+              <h3>Not a remote-access gateway</h3>
+              <p>Normally it makes outgoing connections only, to controllers you list. Server mode lets in only the clients you list, on the ports you share. Neither secures the link: use a trusted network or a VPN.</p>
             </article>
             <article class='card'>
               <h3>Not a NovaLCT replacement</h3>
