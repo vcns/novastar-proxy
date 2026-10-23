@@ -284,7 +284,11 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <li>Replace <code>NovaStarProxy.exe</code> with the new version.</li>
             <li>Start it again.</li>
           </ol>
-          <p>Profiles and settings are kept. If the new version includes a newer driver, it's installed the next time a port is created.</p>
+          <p>Profiles and settings are kept. If the new version includes a newer driver, it's installed the next time a port is created. Windows won't let you replace the file while the old version is still running, which is why you exit first.</p>
+          <div class='callout'>
+            <h3>From 1.0 to 1.1</h3>
+            <p>Version 1.1 is built on the VCNS Virtual COM Bridge, but nothing changes for you. It uses the same settings folder and log files, keeps your profiles and virtual ports, and remembers whether you turned off the Zabbix reminder.</p>
+          </div>
         </section>
 
         <section id='uninstall' class='section'>

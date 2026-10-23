@@ -78,6 +78,8 @@ How the port behaves for NovaLCT:
 
 Profiles and settings are kept in `%APPDATA%\NovaStarProxy\config.json`. If a release includes a newer driver, it is installed the next time a port is created.
 
+**From 1.0 to 1.1.** Version 1.1 is built on the VCNS Virtual COM Bridge, but uses the same settings folder, log files and virtual ports. Profiles carry over, and so does the choice to turn off the Zabbix reminder.
+
 ## Uninstalling
 
 1. **Remove the virtual ports.** In Settings → GUI, remove each profile, choose **Save**, and accept the offer to remove the unused virtual ports.
