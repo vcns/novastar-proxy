@@ -33,6 +33,7 @@
           <li>Forwards bytes unchanged, with no protocol decoding</li>
           <li>Includes its own virtual COM port driver; nothing else to install</li>
           <li>One self-contained <code>.exe</code>; no .NET install needed</li>
+          <li>Server mode shares USB-attached controllers on TCP ports</li>
           <li>Built on the open-source VCNS Virtual COM Bridge</li>
         </ul>
       </aside>
@@ -160,11 +161,15 @@
             </article>
             <article class='card'>
               <h3>Keeps your ports safe</h3>
-              <p>New virtual ports get a number above every COM port in use or reserved on the PC, including unplugged USB devices. Ports belonging to other hardware, such as MCTRL300 USB connections, are never touched.</p>
+              <p>New virtual ports get a number above every COM port in use or reserved on the PC, including unplugged USB devices. Ports belonging to other hardware, such as MCTRL300 USB connections, are never touched unless you choose to share them.</p>
             </article>
             <article class='card'>
               <h3>Clear status</h3>
               <p>A colour-coded tray icon, notifications on connect and disconnect, plain-English error messages, per-connection details (time, bytes, NovaLCT's settings) and a daily log file.</p>
+            </article>
+            <article class='card'>
+              <h3>Shares USB controllers</h3>
+              <p>Server mode puts a management PC's MCTRL300s on the network, each on its own TCP port (COM3 on 5203), behaving like a UHD Jr on 5200. NovaStar Proxy and Zabbix elsewhere reach them the same way. <a href='user-guide.html#sharing'>How to share them</a>.</p>
             </article>
           </div>
         </section>

@@ -58,6 +58,8 @@ Each further controller gets its own profile. Choose **Add** again and the next 
 
 Run [Part 1 of the test guide](testing.md#part-1-proof-of-concept): a read-only NovaLCT session through COM9. Day-to-day use is described in the [README](../README.md#daily-use).
 
+To share this PC's own USB controllers (COM3–COM8) on the network instead, see [server mode](../README.md#server-mode-sharing-usb-controllers) and [Part 3 of the test guide](testing.md#part-3-server-mode-sharing-the-mctrl300s).
+
 How the port behaves for NovaLCT:
 
 - While the profile isn't connected, COM9 behaves like a serial port with nothing plugged in. CTS, DSR and DCD are low.

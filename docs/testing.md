@@ -16,6 +16,11 @@ Run [Part 1](#part-1-proof-of-concept) before anything else. It answers the proj
 | Exit closes every socket and port | `Stop_all_releases_every_session` |
 | Validation rules, rejection of COM ports owned by other devices, and "next number above everything in use" allocation | `ConfigValidatorTests`, `PortInventoryTests` |
 | Atomic save; a failed or invalid save leaves the previous file intact | `ConfigStoreTests` |
+| Server mode: bytes unchanged both ways; a second client accepted then closed without disturbing the first; clients outside the allow-list closed; the COM port open only while a client is connected | `PortServerTests` |
+| Server mode: a missing device closes the client and the port keeps listening; a busy TCP port is reported; only changed ports restart | `PortServerTests` |
+| Client mode against server mode: bytes end to end, and "in use" when the shared port is busy | `PortServerTests.Client_mode_…` |
+| Server mode through the real driver: the configured baud rate and format reach the COM port | `ServerEndToEndTests` (with `VCOM_TEST_PORT`) |
+| Server settings: validation, allow-list parsing, TCP port suggestion (5200 + COM number), file round trip | `ServerConfigTests` |
 
 ## Useful commands
 
@@ -120,3 +125,55 @@ For each case below, keep the tray menu and Settings open and confirm they stay 
 1. On a clean Windows 10 or 11 x64 machine, copy the .exe and create a port. There is no separate driver to install.
 2. Confirm it runs without installing .NET.
 3. Confirm creating a port asks for administrator approval, and that everything else (start, stop, settings) works as a standard user.
+
+## Part 3: Server mode (sharing the MCTRL300s)
+
+Server mode shares the management host's COM3–COM8 on TCP ports 5203–5208, behaving like the UHD Jr on 5200. Run these steps on the **management host**, with a second PC (the workstation) as the client. The elevated steps (service, firewall, folder permissions) haven't been run on real hardware yet, so note anything that differs.
+
+**Before you start.** Close NovaLCT on the host, and check nothing else there opens COM3–COM8 directly: a COM port can only be open in one program at a time. Find the MCTRL300's serial settings (normally the ones NovaLCT uses over USB); the default is 115200 8N1.
+
+### 1. Share one port
+
+1. Copy `NovaStarProxy.exe` to `C:\Program Files\NovaStar Proxy` and start it from there. Server mode refuses to run from a folder outside Program Files, because the service runs this file.
+2. **Settings → GUI → Server ports**. Tick **Share COM ports on the network**.
+3. Choose **Add**. Expect **COM3**, TCP **5203**, the host's main address under **Listen On**, and its subnet under **Allowed Clients**. Narrow Allowed Clients to the workstation's address, and add the Zabbix server's (or proxy's) address if it will poll.
+4. Set Baud, Format and Flow Control to the MCTRL300's settings, then **Save** and approve the Windows prompt.
+5. **Pass:** "Server settings applied". The row's Status says **Listening**, and the tray's **Server** entry lists COM3 on TCP 5203.
+
+Check what it changed:
+
+```powershell
+Get-Service NovaStarProxyServer | Format-List Name, DisplayName, Status, StartType
+Get-CimInstance Win32_Service -Filter "Name='NovaStarProxyServer'" | Select-Object StartName, PathName   # expect NT AUTHORITY\LocalService
+Get-NetFirewallRule -DisplayName 'NovaStar Proxy server' | Get-NetFirewallAddressFilter                    # expect your allowed clients
+Get-NetTCPConnection -State Listen -LocalPort 5203
+(Get-Acl "$env:ProgramData\NovaStarProxy").Access | Format-Table IdentityReference, FileSystemRights        # Users: read only
+```
+
+### 2. Connect from the workstation
+
+1. On the workstation: `Test-NetConnection <host> -Port 5203` should succeed.
+2. In NovaStar Proxy on the workstation, add a profile: Target Server = the host, Target Port = **5203**. Create its port (e.g. COM9) and start it.
+3. In NovaLCT on the workstation, select COM9 and run **read-only** operations against the MCTRL300.
+4. **Pass:** NovaLCT reads the MCTRL300 as it would over USB. The host's Server status shows the workstation connected.
+
+### 3. Single session
+
+1. While the workstation is connected, run `Test-NetConnection <host> -Port 5203` from a third machine, or start a second profile to the same port elsewhere.
+2. **Pass:** the second client is closed straight away (NovaStar Proxy reports **Port in use**), the workstation's session carries on, and the host's tray shows "Turned away …".
+
+### 4. Device and network failures
+
+- **Unplug the MCTRL300's USB** while connected. Expect the workstation's session to end. The host's status shows "COM3 isn't present" for the next attempt. Plug it back in and connect again.
+- **Restart the host without logging in.** From the workstation, connecting to 5203 should work: the service starts on its own.
+- **Port clash:** set a row's TCP Port to one something else listens on. Expect "Not listening: TCP port … is already in use".
+
+### 5. Zabbix
+
+1. Copy the UHD Jr's Zabbix template or item for the MCTRL300, changing only the host and port (5203). Some items may need adjusting if the MCTRL300 answers differently from the UHD Jr.
+2. **Pass:** Zabbix polls the MCTRL300 through 5203, and NovaStar Proxy on the workstation reports **Port in use** while a poll is connected, as it does for the UHD Jr.
+
+### 6. Switching off
+
+1. Untick **Share COM ports on the network**, save and approve.
+2. **Pass:** `Get-Service NovaStarProxyServer` reports it doesn't exist, the firewall rule is gone, nothing listens on 5203, and COM3 works with NovaLCT on the host again.

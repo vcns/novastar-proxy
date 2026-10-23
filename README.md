@@ -96,20 +96,39 @@ Rules enforced when saving:
 
 **Proxy-side Port** is optional and normally blank. Fill it in only to use another virtual serial driver's port pair: enter the port at the other end of that pair.
 
+## Server mode: sharing USB controllers
+
+Server mode works the other way round. It shares a management PC's own COM ports, such as MCTRL300s on USB, on TCP ports, so NovaStar Proxy on other PCs and Zabbix can reach them over the network:
+
+```
+NovaStar Proxy or Zabbix elsewhere ──► TCP 5203 ──► NovaStar Proxy server (service) ──► COM3 ──► MCTRL300
+```
+
+- Each shared port behaves like the UHD Jr on 5200: raw TCP, one client at a time, and any other client accepted and closed straight away, which NovaStar Proxy reports as **Port in use**.
+- TCP ports are 5200 + the COM number: COM3 on **5203**, COM8 on **5208**.
+- The COM port is opened only while a client is connected, with fixed serial settings (115200 8N1 by default).
+- A Windows service, **NovaStar Proxy server**, does the work, so the ports stay available with nobody logged in. It runs as LocalService.
+- Each port listens on one chosen address and serves only its **Allowed Clients**, with a firewall rule limited to them. Server mode is off until you turn it on.
+
+To set it up, put the program in `C:\Program Files\NovaStar Proxy`, then open **Settings → GUI → Server ports**. Tick **Share COM ports on the network**, add a row per COM port, list the allowed clients, and **Save**. Saving asks for administrator approval. The test steps are in [Part 3 of the test guide](docs/testing.md#part-3-server-mode-sharing-the-mctrl300s).
+
 ## Files
 
 | What | Where |
 | --- | --- |
 | Configuration (JSON) | `%APPDATA%\NovaStarProxy\config.json`. The previous version is kept as `config.json.bak`. A save replaces the file atomically, so a failed save never damages it. |
 | Logs | `%LOCALAPPDATA%\NovaStarProxy\logs\novastar-proxy-YYYYMMDD.log`, kept for 30 days. Open it from **Settings → Open log file**. |
+| Server mode settings | `%ProgramData%\NovaStarProxy\server.json`, changeable only by administrators. |
+| Server mode log and status | `%ProgramData%\NovaStarProxy\service\logs\novastar-proxy-server-YYYYMMDD.log` and `status.json`. Open the log from the tray's **Server → Open server log folder**. |
 
 The log records start and exit, every connection attempt with its target and COM port, the result and reason, NovaLCT's serial settings when the connection starts, and the bytes forwarded in each direction. The configuration contains no credentials.
 
 ## Security notes
 
 - The proxy connects only to the endpoints you configure, and only when you start them.
-- It doesn't listen on any network port, accepts no remote commands, and doesn't change firewall settings.
-- The TCP link to the controller is unencrypted, so use it over a trusted network or VPN.
+- Unless server mode is on, it doesn't listen on any network port, accepts no remote commands, and doesn't change firewall settings.
+- With server mode on, each shared port listens on one address, for listed clients only, with a matching firewall rule. The service runs as LocalService, from Program Files, with settings only administrators can change.
+- The TCP link to the controller is unencrypted, and NovaStar's protocol has no authentication, so anyone allowed to connect can drive the controller. Use a trusted network or VPN, and keep allowed clients tight.
 
 ## Building from source
 
