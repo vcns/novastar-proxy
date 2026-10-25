@@ -26,6 +26,17 @@ public sealed class NovaStarEditionTests
     }
 
     [Fact]
+    public void Device_suggestions_cover_NovaStar_products_once_each()
+    {
+        var models = Edition.DeviceSuggestions;
+        Assert.InRange(models.Count, 60, 100);
+        Assert.Contains("NovaPro UHD Jr", models);
+        Assert.Contains("MCTRL300", models);
+        Assert.Equal(models.Count, models.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.All(models, m => Assert.Equal(m.Trim(), m));
+    }
+
+    [Fact]
     public void Zabbix_reminder_names_the_endpoint_and_port()
     {
         var reminder = Assert.IsType<Vcns.VirtualCom.Bridge.ConnectReminder>(Edition.ConnectReminder);

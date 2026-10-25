@@ -101,7 +101,7 @@ Rules enforced when saving:
 Each profile can also have a **Customer**, a **Label**, a **Device** (make and model) and **Notes**. For an integrator with dozens of customers:
 
 - the tray's **Start** menu has a submenu per customer, with entries such as *COM9 · Main hall LED wall → 192.168.10.50:5200*;
-- Settings has a **Filter** box and sortable column headings; **Add** copies the selected row's customer, and Customer and Device suggest earlier entries;
+- Settings has a **Filter** box and sortable column headings; **Add** copies the selected row's customer, and Customer and Device suggest earlier entries (Device also offers NovaStar's current range of 76 models);
 - each virtual port is named after its customer and label in Device Manager, e.g. *Acme Ltd, Leeds – Main hall LED wall (COM9)*. Renaming an existing port asks for administrator approval;
 - labels, devices and notes appear in notifications and the log, and can be edited while a profile is connected.
 
