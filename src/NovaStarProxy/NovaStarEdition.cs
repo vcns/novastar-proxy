@@ -27,5 +27,17 @@ internal static class NovaStarEdition
                 + "If Zabbix is still polling, the connection will be reported as \"in use\".",
             AfterDisconnect: "Remember to resume Zabbix polling."),
         ServerPortBase = 5200,
+        AboutText = "NovaStar Proxy began as a way to let NovaLCT manage NovaStar LED controllers, such as a NovaPro UHD Jr on TCP port "
+            + "5200, from anywhere on the network, without changing the controller or NovaLCT. Server mode then made USB-attached "
+            + "controllers such as MCTRL300s reachable the same way. It's the NovaStar edition of the VCNS Virtual COM Bridge: the same "
+            + "application with NovaStar wording, defaults, product suggestions and a reminder to pause Zabbix polling.\n\n"
+            + "NovaStar Proxy is an independent tool from VCNS Tech Ltd. It isn't affiliated with or endorsed by NovaStar; NovaStar, "
+            + "NovaLCT and NovaPro are trademarks of their owners.",
+        Links =
+        [
+            new("NovaStar Proxy guide", "https://vcns.github.io/novastar-proxy/"),
+            new("VCNS Virtual COM Bridge documentation", "https://vcns.github.io/virtual-com/bridge.html"),
+            new("Source code and issues", "https://github.com/vcns/virtual-com"),
+        ],
     };
 }

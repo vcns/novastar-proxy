@@ -208,6 +208,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
         <section id='settings' class='section'>
           <p class='section-label'>Reference</p>
           <h2>Settings reference.</h2>
+          <p>Settings has three tabs. <strong>Client profiles</strong> (described here) and <strong>Server ports</strong> (see <a href='#sharing'>Sharing USB controllers</a>) each start with a small diagram of which way bytes travel. <strong>About</strong> explains what NovaStar Proxy is for, shows both modes, and links to this guide.</p>
           <h3>Profile columns</h3>
           <div class='table-wrap'>
             <table>
@@ -284,6 +285,45 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           <p class='section-label'>Server mode</p>
           <h2>Sharing USB controllers on the network.</h2>
           <p>MCTRL300s and other controllers on a management PC's USB ports can only be reached from that PC. Server mode shares them: each COM port listens on its own TCP port and behaves exactly like a UHD Jr on port 5200. NovaStar Proxy on any other PC can then reach them, and so can Zabbix. COM3 is shared on <strong>5203</strong>, COM4 on <strong>5204</strong>, and so on.</p>
+          <figure class='diagram'>
+            <svg viewBox='0 0 960 250' role='img' aria-labelledby='share-title share-desc'>
+              <title id='share-title'>Reaching a USB-attached MCTRL300 from another PC</title>
+              <desc id='share-desc'>On the engineer's PC, NovaLCT opens COM9 and NovaStar Proxy connects over the network to TCP port 5203 on the management PC. There, the NovaStar Proxy server service passes the bytes to COM3, where the MCTRL300 is attached by USB.</desc>
+              <defs>
+                <marker id='arrow4' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+                  <path d='M0,0 L10,5 L0,10 z' fill='#373737'/>
+                </marker>
+              </defs>
+              <g font-family='Calibri, Helvetica, Arial, sans-serif' text-anchor='middle'>
+                <rect x='5' y='20' width='420' height='210' fill='none' stroke='#9a9a9a' stroke-dasharray='6 4'/>
+                <text x='215' y='42' fill='#444444' font-size='15' font-weight='700'>Engineer's PC · client mode</text>
+                <rect x='535' y='20' width='420' height='210' fill='none' stroke='#9a9a9a' stroke-dasharray='6 4'/>
+                <text x='745' y='42' fill='#444444' font-size='15' font-weight='700'>Management PC · server mode</text>
+
+                <rect x='20' y='90' width='160' height='90' fill='#373737'/>
+                <text x='100' y='140' fill='#ffffff' font-size='17' font-weight='700'>NovaLCT</text>
+                <rect x='250' y='90' width='160' height='90' fill='#0f79d0'/>
+                <text x='330' y='128' fill='#ffffff' font-size='16' font-weight='700'>NovaStar Proxy</text>
+                <text x='330' y='150' fill='#ffffff' font-size='14'>profile → mgmt-pc:5203</text>
+
+                <rect x='550' y='90' width='160' height='90' fill='#0f79d0'/>
+                <text x='630' y='128' fill='#ffffff' font-size='16' font-weight='700'>NovaStar Proxy</text>
+                <text x='630' y='150' fill='#ffffff' font-size='14'>server (service)</text>
+                <rect x='780' y='90' width='160' height='90' fill='#373737'/>
+                <text x='860' y='128' fill='#ffffff' font-size='16' font-weight='700'>MCTRL300</text>
+                <text x='860' y='150' fill='#d0d0d0' font-size='14'>on USB</text>
+
+                <line x1='184' y1='135' x2='246' y2='135' stroke='#373737' stroke-width='3' marker-start='url(#arrow4)' marker-end='url(#arrow4)'/>
+                <text x='215' y='122' fill='#222222' font-size='14' font-weight='700'>COM9</text>
+                <line x1='414' y1='135' x2='546' y2='135' stroke='#373737' stroke-width='3' stroke-dasharray='8 5' marker-start='url(#arrow4)' marker-end='url(#arrow4)'/>
+                <text x='480' y='122' fill='#222222' font-size='14' font-weight='700'>TCP 5203</text>
+                <text x='480' y='158' fill='#666666' font-size='13'>network or VPN</text>
+                <line x1='714' y1='135' x2='776' y2='135' stroke='#373737' stroke-width='3' marker-start='url(#arrow4)' marker-end='url(#arrow4)'/>
+                <text x='745' y='122' fill='#222222' font-size='14' font-weight='700'>COM3</text>
+              </g>
+            </svg>
+            <figcaption>The same picture as a UHD Jr on 5200, with the management PC standing in for the controller's network port.</figcaption>
+          </figure>
           <h3>On the PC with the controllers</h3>
           <ol class='steps'>
             <li>Install NovaStar Proxy in <code>C:\Program Files\NovaStar Proxy</code> and run it from there. Server mode runs it as a Windows service, so it won't work from another folder.</li>

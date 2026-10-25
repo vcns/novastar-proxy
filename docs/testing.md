@@ -135,6 +135,11 @@ For each case below, keep the tray menu and Settings open and confirm they stay 
 5. With a profile connected, change its label and save. It stays connected, and its tray entry shows the new label.
 6. Check NovaLCT's COM port list still shows the port (whether NovaLCT shows names or only numbers).
 
+### 13. Settings tabs and About
+
+1. Open **Settings → GUI**. **Client profiles** and **Server ports** each start with a diagram (NovaLCT → NovaStar Proxy → controller on TCP 5200; clients → NovaStar Proxy service → controller on COM3). Check the labels aren't cut off, including at 125% or 150% display scaling.
+2. On **About**, check the version matches the .exe, the text scrolls, and each link opens in the browser. The NovaStar Proxy guide link stays a 404 until the repository is public.
+
 ## Part 3: Server mode (sharing the MCTRL300s)
 
 Server mode shares the management host's COM3–COM8 on TCP ports 5203–5208, behaving like the UHD Jr on 5200. Run these steps on the **management host**, with a second PC (the workstation) as the client. The elevated steps (service, firewall, folder permissions) haven't been run on real hardware yet, so note anything that differs.
