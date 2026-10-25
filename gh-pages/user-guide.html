@@ -99,6 +99,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <li>Right-click the tray icon and choose <strong>Settings → GUI</strong>. Double-clicking the icon also opens it.</li>
             <li>Check the line near the top mentions <strong>VCNS virtual COM (included)</strong>.</li>
             <li>Choose <strong>Add</strong>. A new row appears with a COM port already chosen.</li>
+            <li>Optionally fill in <strong>Customer</strong> (e.g. "Acme Ltd, Leeds"), <strong>Label</strong> (e.g. "Main hall LED wall") and <strong>Device</strong> (e.g. NovaPro UHD Jr). With many customers, these keep profiles easy to find.</li>
             <li>Type the controller's IP address or host name in <strong>Target Server</strong>. Leave <strong>Target Port</strong> at 5200 unless your controller uses another port.</li>
             <li>Choose <strong>Save</strong>.</li>
           </ol>
@@ -106,13 +107,13 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <div class='titlebar'>NovaStar Proxy — Settings</div>
             <div class='body'>
               <p>Each row maps one local virtual COM port, which NovaLCT opens, to one controller endpoint. Nothing connects until you start a profile from the tray menu (Start → COMx).</p>
-              <p class='muted'>Virtual port drivers: VCNS virtual COM (included), 1 port(s).</p>
+              <p class='muted'>Virtual port drivers: VCNS virtual COM (included), 1 port(s). · Filter: [ ]</p>
               <table>
-                <thead><tr><th>Enabled</th><th>Target Server</th><th>Target Port</th><th>Local COM Port</th><th>Virtual Port</th><th>Proxy-side Port</th></tr></thead>
+                <thead><tr><th>Enabled</th><th>Customer</th><th>Label</th><th>Target Server</th><th>Target Port</th><th>Local COM Port</th><th>Device</th><th>Virtual Port</th></tr></thead>
                 <tbody>
-                  <tr><td>☑</td><td>192.168.10.50</td><td>5200</td><td>COM9 ▾</td><td class='muted'>Virtual port ready (VCNS virtual COM driver)</td><td></td></tr>
-                  <tr><td>☑</td><td>192.168.10.51</td><td>5200</td><td>COM10 ▾</td><td class='muted'>Virtual port not created yet</td><td></td></tr>
-                  <tr><td>☐</td><td>controller.example.net</td><td>5200</td><td>COM11 ▾</td><td class='muted'>Virtual port not created yet</td><td></td></tr>
+                  <tr><td>☑</td><td>Acme Ltd, Leeds</td><td>Main hall LED wall</td><td>192.168.10.50</td><td>5200</td><td>COM9 ▾</td><td>NovaPro UHD Jr</td><td class='muted'>Virtual port ready (VCNS virtual COM driver)</td></tr>
+                  <tr><td>☑</td><td>Acme Ltd, Leeds</td><td>Foyer screen</td><td>192.168.10.51</td><td>5200</td><td>COM10 ▾</td><td>NovaPro UHD Jr</td><td class='muted'>Virtual port not created yet</td></tr>
+                  <tr><td>☐</td><td>Brightside Arena</td><td>Scoreboard</td><td>controller.example.net</td><td>5200</td><td>COM11 ▾</td><td></td><td class='muted'>Virtual port not created yet</td></tr>
                 </tbody>
               </table>
               <div class='buttons'><span>Add</span><span>Remove</span><span>Create missing virtual ports…</span></div>
@@ -131,7 +132,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <li>Approve the Windows administrator prompt for NovaStar Proxy. The first time, this also installs the driver.</li>
             <li>Wait for <strong>"Virtual ports ready"</strong>. The row's <em>Virtual Port</em> column changes to <strong>Virtual port ready (VCNS virtual COM driver)</strong>.</li>
           </ol>
-          <p>Check in <strong>Device Manager → Ports (COM &amp; LPT)</strong> that <strong>VCNS Virtual COM Port (COM9)</strong> is listed with no warning, and that your existing ports are unchanged.</p>
+          <p>Check in <strong>Device Manager → Ports (COM &amp; LPT)</strong> that the port is listed with no warning, and that your existing ports are unchanged. It's named after the profile's customer and label, e.g. <strong>Acme Ltd, Leeds – Main hall LED wall (COM9)</strong>, or <strong>VCNS Virtual COM Port (COM9)</strong> if it has neither.</p>
           <div class='callout'>
             <h3>Declined the prompt, or created several profiles at once?</h3>
             <p><strong>Create missing virtual ports…</strong> creates every missing port in one go, with one administrator prompt.</p>
@@ -183,8 +184,8 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
               <tbody>
                 <tr><td><strong>Settings → GUI…</strong></td><td>Opens the Settings window.</td></tr>
                 <tr><td><strong>Settings → Open log file / log folder / configuration folder</strong></td><td>Opens today's log, the log folder, or the folder holding <code>config.json</code>.</td></tr>
-                <tr><td><strong>Start → COMn → server:port</strong></td><td>Starts that profile. Only enabled profiles are listed. Each shows its state: Stopped, Starting…, Connected, or the last outcome, such as "Last attempt: in use". Hover over a failed one to see why.</td></tr>
-                <tr><td><strong>COMn — state</strong></td><td>One entry per active connection, with <strong>Disconnect</strong> (or <strong>Cancel</strong> while connecting) and live details: the target, status, what NovaLCT has done with the port, how long it's been connected, and bytes each way.</td></tr>
+                <tr><td><strong>Start → Customer → COMn · Label → server:port</strong></td><td>Starts that profile. Profiles with a customer are grouped in a submenu per customer; the rest follow. Only enabled profiles are listed. Each shows its state: Stopped, Starting…, Connected, or the last outcome, such as "Last attempt: in use". Hover over one to see its device, notes, and why it last failed.</td></tr>
+                <tr><td><strong>COMn · Label — state</strong></td><td>One entry per active connection, with <strong>Disconnect</strong> (or <strong>Cancel</strong> while connecting) and live details: customer, device and notes, the target, status, what NovaLCT has done with the port, how long it's been connected, and bytes each way.</td></tr>
                 <tr><td><strong>Exit</strong></td><td>Closes every connection cleanly, releases the ports and quits. If Settings has unsaved changes, you're asked first.</td></tr>
               </tbody>
             </table>
@@ -213,10 +214,14 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
               <thead><tr><th scope='col'>Column</th><th scope='col'>Meaning</th></tr></thead>
               <tbody>
                 <tr><td><strong>Enabled</strong></td><td>Whether the profile appears under <strong>Start</strong>. Disabled profiles stay saved.</td></tr>
+                <tr><td><strong>Customer</strong></td><td>Optional. Who or where the controller belongs to. The tray menu groups profiles by it.</td></tr>
+                <tr><td><strong>Label</strong></td><td>Optional. What it drives, e.g. "Main hall LED wall". Shown with the COM port in menus and notifications.</td></tr>
                 <tr><td><strong>Target Server</strong></td><td>The controller's IP address or host name.</td></tr>
                 <tr><td><strong>Target Port</strong></td><td>The controller's TCP port, normally 5200.</td></tr>
                 <tr><td><strong>Local COM Port</strong></td><td>The port NovaLCT uses. The list offers existing virtual ports and the next free numbers.</td></tr>
+                <tr><td><strong>Device</strong></td><td>Optional. The controller's model. Typing suggests NovaPro UHD Jr, MCTRL300 and models you've used before.</td></tr>
                 <tr><td><strong>Virtual Port</strong></td><td>Read-only status of that port. See the values below.</td></tr>
+                <tr><td><strong>Notes</strong></td><td>Optional, one line: the Zabbix host to pause, a site contact, anything useful.</td></tr>
                 <tr><td><strong>Proxy-side Port</strong></td><td>Leave blank. Only fill it in to use another virtual serial driver's port pair; enter the port at the other end of that pair.</td></tr>
               </tbody>
             </table>
@@ -264,6 +269,15 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           <h2>Several controllers.</h2>
           <p>Add one profile per controller; each gets its own COM port. You can connect to several <em>different</em> controllers at the same time. The proxy refuses a second connection to the <em>same</em> controller, whether you reach it by IP address or by host name, because the controller only supports one session.</p>
           <p>To remove a controller, select its row, choose <strong>Remove</strong> and <strong>Save</strong>. The proxy offers to remove the virtual port no profile uses any more, freeing its number.</p>
+          <h3 id='organising'>Many customers</h3>
+          <p>If you look after controllers for dozens of customers:</p>
+          <ul class='bullets'>
+            <li>Give every profile a <strong>Customer</strong> and a <strong>Label</strong>. <strong>Start</strong> in the tray menu then has a submenu per customer, and each entry reads like <em>COM9 · Main hall LED wall → 192.168.10.50:5200</em>.</li>
+            <li>Use the <strong>Filter</strong> box in Settings to find rows by customer, label, device, address, COM port or notes, and click a column heading to sort.</li>
+            <li><strong>Add</strong> copies the selected row's customer, and Customer and Device suggest what you've typed before.</li>
+            <li>Each virtual port is named after its customer and label in Device Manager. Changing them later offers to rename the port, with one administrator prompt.</li>
+            <li>Labels, devices and notes can be edited while a controller is connected; saving doesn't disconnect it.</li>
+          </ul>
         </section>
 
         <section id='sharing' class='section'>
@@ -275,7 +289,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <li>Install NovaStar Proxy in <code>C:\Program Files\NovaStar Proxy</code> and run it from there. Server mode runs it as a Windows service, so it won't work from another folder.</li>
             <li>Close NovaLCT on this PC, and anything else that opens the controllers' COM ports. A COM port can only be open in one program at a time.</li>
             <li>Open <strong>Settings → GUI</strong>, choose the <strong>Server ports</strong> tab and tick <strong>Share COM ports on the network</strong>.</li>
-            <li>Choose <strong>Add</strong> for each controller. Each row suggests the next COM port, TCP port 5200 + the COM number, this PC's address, and its subnet as the allowed clients.</li>
+            <li>Choose <strong>Add</strong> for each controller. Each row suggests the next COM port, TCP port 5200 + the COM number, this PC's address, and its subnet as the allowed clients. Give it a <strong>Label</strong>, such as "Acme Leeds – MCTRL300 #1", so the status, tray menu and server log say which controller it is.</li>
             <li>Under <strong>Allowed Clients</strong>, list the PCs that may connect, such as engineers' workstations and the Zabbix server or proxy. Leave the serial settings at 115200 8N1 unless your controllers use others.</li>
             <li>Choose <strong>Save</strong> and approve the Windows prompt. The service starts, and the firewall allows only the listed clients.</li>
             <li>Check each row's <strong>Status</strong> says <strong>Listening</strong>. The tray menu's <strong>Server</strong> entry shows the same.</li>

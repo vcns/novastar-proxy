@@ -96,6 +96,17 @@ Rules enforced when saving:
 
 **Proxy-side Port** is optional and normally blank. Fill it in only to use another virtual serial driver's port pair: enter the port at the other end of that pair.
 
+### Labelling profiles for many customers
+
+Each profile can also have a **Customer**, a **Label**, a **Device** (make and model) and **Notes**. For an integrator with dozens of customers:
+
+- the tray's **Start** menu has a submenu per customer, with entries such as *COM9 · Main hall LED wall → 192.168.10.50:5200*;
+- Settings has a **Filter** box and sortable column headings; **Add** copies the selected row's customer, and Customer and Device suggest earlier entries;
+- each virtual port is named after its customer and label in Device Manager, e.g. *Acme Ltd, Leeds – Main hall LED wall (COM9)*. Renaming an existing port asks for administrator approval;
+- labels, devices and notes appear in notifications and the log, and can be edited while a profile is connected.
+
+Shared ports in server mode have a **Label** too.
+
 ## Server mode: sharing USB controllers
 
 Server mode works the other way round. It shares a management PC's own COM ports, such as MCTRL300s on USB, on TCP ports, so NovaStar Proxy on other PCs and Zabbix can reach them over the network:

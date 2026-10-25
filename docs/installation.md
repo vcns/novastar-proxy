@@ -49,7 +49,7 @@ Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher |
 
 Then check:
 
-- **Device Manager → Ports (COM & LPT):** **VCNS Virtual COM Port (COM9)** should be listed with no warning icon.
+- **Device Manager → Ports (COM & LPT):** COM9 should be listed with no warning icon. It's named after the profile's customer and label, e.g. **Acme Ltd, Leeds – Main hall LED wall (COM9)**, or **VCNS Virtual COM Port (COM9)** if the profile has neither.
 - **The same list:** COM3–COM8 should be exactly as before.
 
 Each further controller gets its own profile. Choose **Add** again and the next number is suggested.

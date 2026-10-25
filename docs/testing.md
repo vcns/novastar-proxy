@@ -126,6 +126,15 @@ For each case below, keep the tray menu and Settings open and confirm they stay 
 2. Confirm it runs without installing .NET.
 3. Confirm creating a port asks for administrator approval, and that everything else (start, stop, settings) works as a standard user.
 
+### 12. Labels for many customers
+
+1. Give three profiles a Customer (two the same), Label, Device and Notes, and save. Creating their ports should name them in Device Manager, e.g. "Acme Ltd, Leeds – Main hall LED wall (COM9)". This step runs with administrator rights and hasn't yet been tried on real hardware.
+2. Change one label and save. Expect the offer "Update the names shown in Device Manager?"; accept it and check the new name. Clear both Customer and Label on one profile and save: its port should go back to "VCNS Virtual COM Port (COMn)".
+3. In the tray, **Start** should have a submenu per customer, entries showing the label, and tool tips showing device and notes.
+4. In Settings, type part of a customer name in **Filter**: only matching rows show, with "Showing n of m". Click the Customer heading to sort.
+5. With a profile connected, change its label and save. It stays connected, and its tray entry shows the new label.
+6. Check NovaLCT's COM port list still shows the port (whether NovaLCT shows names or only numbers).
+
 ## Part 3: Server mode (sharing the MCTRL300s)
 
 Server mode shares the management host's COM3–COM8 on TCP ports 5203–5208, behaving like the UHD Jr on 5200. Run these steps on the **management host**, with a second PC (the workstation) as the client. The elevated steps (service, firewall, folder permissions) haven't been run on real hardware yet, so note anything that differs.

@@ -17,6 +17,7 @@ internal static class NovaStarEdition
         SerialApplication = "NovaLCT",
         DeviceNoun = "controller",
         DefaultTargetPort = 5200,
+        DeviceSuggestions = ["NovaPro UHD Jr", "MCTRL300"],
         OtherClientExample = "Zabbix polling",
         ConnectReminder = new ConnectReminder(
             OptionLabel: "Remind me to pause Zabbix polling before connecting",

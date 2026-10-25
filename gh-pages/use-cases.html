@@ -71,17 +71,18 @@
           <p class='section-label'>Use case</p>
           <h2>Look after many controllers from one PC.</h2>
           <p>Add a profile for each controller. Each gets its own virtual COM port, numbered above every port already on the PC, so controllers never share a port and the mapping stays fixed: COM9 is always the main hall, COM10 always the foyer. Connect to whichever one you need, or to several different controllers at once.</p>
+          <p>Integrators looking after dozens of customers can give each profile a customer, a label, the controller model and notes. The tray menu then groups controllers by customer, Settings can filter and sort them, and Device Manager names each port after its customer and label.</p>
           <div class='table-wrap'>
             <table>
-              <thead><tr><th scope='col'>Enabled</th><th scope='col'>Target Server</th><th scope='col'>Target Port</th><th scope='col'>Local COM Port</th></tr></thead>
+              <thead><tr><th scope='col'>Customer</th><th scope='col'>Label</th><th scope='col'>Target Server</th><th scope='col'>Target Port</th><th scope='col'>Local COM Port</th><th scope='col'>Device</th></tr></thead>
               <tbody>
-                <tr><td>☑</td><td>192.168.10.50</td><td>5200</td><td>COM9</td></tr>
-                <tr><td>☑</td><td>192.168.10.51</td><td>5200</td><td>COM10</td></tr>
-                <tr><td>☐</td><td>controller.example.net</td><td>5200</td><td>COM11</td></tr>
+                <tr><td>Acme Ltd, Leeds</td><td>Main hall LED wall</td><td>192.168.10.50</td><td>5200</td><td>COM9</td><td>NovaPro UHD Jr</td></tr>
+                <tr><td>Acme Ltd, Leeds</td><td>Foyer screen</td><td>192.168.10.51</td><td>5200</td><td>COM10</td><td>NovaPro UHD Jr</td></tr>
+                <tr><td>Brightside Arena</td><td>Scoreboard (USB, shared)</td><td>mgmt-pc.example.net</td><td>5203</td><td>COM11</td><td>MCTRL300</td></tr>
               </tbody>
             </table>
           </div>
-          <p class='section-note'>Illustrative values. Disabled profiles stay saved but aren't offered under Start.</p>
+          <p class='section-note'>Illustrative values. The third row reaches an MCTRL300 shared by <a href='user-guide.html#sharing'>server mode</a> on another PC.</p>
         </section>
 
         <section id='monitoring' class='section'>
