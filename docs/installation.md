@@ -87,10 +87,11 @@ Only one copy runs at a time. If you start a new version from another folder whi
 ## Uninstalling
 
 1. **Remove the virtual ports.** In Settings → GUI, remove each profile, choose **Save**, and accept the offer to remove the unused virtual ports.
-2. **Exit.** Right-click the tray icon and choose **Exit**.
-3. **Delete the program files.** Delete `C:\Program Files\NovaStar Proxy` and the startup shortcut, if you made one.
-4. **Optional: remove the driver package.** In an administrator prompt, run `pnputil /enum-drivers` and find the entry whose *Original Name* is `vcnsvcom.inf`. Then run `pnputil /delete-driver oemNN.inf /uninstall`, using that entry's published name.
-5. **Optional: delete settings and logs.** Delete `%APPDATA%\NovaStarProxy` (settings) and `%LOCALAPPDATA%\NovaStarProxy` (logs).
+2. **Switch server mode off**, if it's on. On the Server ports tab, untick **Share COM ports on the network** and choose **Save**. That removes the service, its firewall rules and any program copy it made in Program Files.
+3. **Exit.** Right-click the tray icon and choose **Exit**.
+4. **Delete the program files.** Delete `C:\Program Files\NovaStar Proxy` and the startup shortcut, if you made one.
+5. **Optional: remove the driver package.** In an administrator prompt, run `pnputil /enum-drivers` and find the entry whose *Original Name* is `vcnsvcom.inf`. Then run `pnputil /delete-driver oemNN.inf /uninstall`, using that entry's published name.
+6. **Optional: delete settings and logs.** Delete `%APPDATA%\NovaStarProxy` (settings) and `%LOCALAPPDATA%\NovaStarProxy` (logs).
 
 ## Appendix: com0com instead
 

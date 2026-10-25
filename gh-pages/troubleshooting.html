@@ -207,8 +207,9 @@
           <h2>Shared USB controllers.</h2>
           <div class='faq-list'>
             <article class='faq-item'>
-              <h3>"Server mode … must be in a folder only administrators can change"</h3>
-              <p>The service runs the program file itself, so it must be somewhere standard users can't replace it. Move <code>NovaStarProxy.exe</code> to <code>C:\Program Files\NovaStar Proxy</code>, start it from there, and save the Server ports page again.</p>
+              <h3>"Couldn't copy this program to C:\Program Files\NovaStar Proxy for the service"</h3>
+              <p>The service must run a program file standard users can't replace, so when NovaStar Proxy runs from another folder, saving copies it into Program Files. The copy fails if something holds the old file open there, usually NovaStar Proxy itself started from that folder. Exit that copy, or start that copy and save from it, then save the Server ports page again. Nothing else was changed.</p>
+              <p>Test builds before 1.1.1 refused instead, with "Server mode … must be in a folder only administrators can change". For those, move <code>NovaStarProxy.exe</code> to <code>C:\Program Files\NovaStar Proxy</code> and start it from there.</p>
             </article>
             <article class='faq-item'>
               <h3>A client gets "Port in use" but nobody seems connected</h3>

@@ -148,11 +148,11 @@ Server mode shares the management host's COM3–COM8 on TCP ports 5203–5208, b
 
 ### 1. Share one port
 
-1. Copy `NovaStarProxy.exe` to `C:\Program Files\NovaStar Proxy` and start it from there. Server mode refuses to run from a folder outside Program Files, because the service runs this file.
+1. Start `NovaStarProxy.exe` (1.1.1 or later) from any folder, such as the one you copied it to. Running it as administrator isn't needed.
 2. **Settings → GUI → Server ports**. Tick **Share COM ports on the network**.
 3. Choose **Add**. Expect **COM3**, TCP **5203**, the host's main address under **Listen On**, and its subnet under **Allowed Clients**. Narrow Allowed Clients to the workstation's address, and add the Zabbix server's (or proxy's) address if it will poll.
 4. Set Baud, Format and Flow Control to the MCTRL300's settings, then **Save** and approve the Windows prompt.
-5. **Pass:** "Server settings applied". The row's Status says **Listening**, and the tray's **Server** entry lists COM3 on TCP 5203.
+5. **Pass:** "Server settings applied". If you started it outside Program Files, the details say it copied the program to `C:\Program Files\NovaStar Proxy` for the service, and that folder holds `NovaStarProxy.exe` and `service-copy.txt`. The row's Status says **Listening**, and the tray's **Server** entry lists COM3 on TCP 5203.
 
 Check what it changed:
 
@@ -190,4 +190,4 @@ Get-NetTCPConnection -State Listen -LocalPort 5203
 ### 6. Switching off
 
 1. Untick **Share COM ports on the network**, save and approve.
-2. **Pass:** `Get-Service NovaStarProxyServer` reports it doesn't exist, the firewall rule is gone, nothing listens on 5203, and COM3 works with NovaLCT on the host again.
+2. **Pass:** `Get-Service NovaStarProxyServer` reports it doesn't exist, the firewall rule is gone, nothing listens on 5203, and COM3 works with NovaLCT on the host again. If step 1 copied the program, `C:\Program Files\NovaStar Proxy` is gone too.

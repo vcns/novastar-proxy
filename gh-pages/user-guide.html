@@ -326,12 +326,12 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           </figure>
           <h3>On the PC with the controllers</h3>
           <ol class='steps'>
-            <li>Install NovaStar Proxy in <code>C:\Program Files\NovaStar Proxy</code> and run it from there. Server mode runs it as a Windows service, so it won't work from another folder.</li>
+            <li>Start NovaStar Proxy. Server mode runs it as a Windows service, which needs a program file standard users can't replace, so if it isn't in <code>C:\Program Files\NovaStar Proxy</code> already, saving copies it there for the service.</li>
             <li>Close NovaLCT on this PC, and anything else that opens the controllers' COM ports. A COM port can only be open in one program at a time.</li>
             <li>Open <strong>Settings → GUI</strong>, choose the <strong>Server ports</strong> tab and tick <strong>Share COM ports on the network</strong>.</li>
             <li>Choose <strong>Add</strong> for each controller. Each row suggests the next COM port, TCP port 5200 + the COM number, this PC's address, and its subnet as the allowed clients. Give it a <strong>Label</strong>, such as "Acme Leeds – MCTRL300 #1", so the status, tray menu and server log say which controller it is.</li>
             <li>Under <strong>Allowed Clients</strong>, list the PCs that may connect, such as engineers' workstations and the Zabbix server or proxy. Leave the serial settings at 115200 8N1 unless your controllers use others.</li>
-            <li>Choose <strong>Save</strong> and approve the Windows prompt. The service starts, and the firewall allows only the listed clients.</li>
+            <li>Choose <strong>Save</strong> and approve the Windows prompt. The service starts, and the firewall allows only the listed clients. The message lists what was done, including any copy to Program Files.</li>
             <li>Check each row's <strong>Status</strong> says <strong>Listening</strong>. The tray menu's <strong>Server</strong> entry shows the same.</li>
           </ol>
           <h3>On another PC</h3>
@@ -374,6 +374,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           <h2>Uninstalling.</h2>
           <ol class='steps'>
             <li>In Settings, remove each profile, <strong>Save</strong>, and accept the offer to remove the unused virtual ports.</li>
+            <li>If server mode is on, untick <strong>Share COM ports on the network</strong> on the Server ports tab and <strong>Save</strong>. That removes the service, its firewall rules and any program copy it made.</li>
             <li>Choose <strong>Exit</strong> from the tray menu.</li>
             <li>Delete <code>C:\Program Files\NovaStar Proxy</code> and any startup shortcut.</li>
             <li>Optional: in an administrator prompt, run <code>pnputil /enum-drivers</code>, find <em>Original Name: vcnsvcom.inf</em>, and remove it with <code>pnputil /delete-driver oemNN.inf /uninstall</code>.</li>

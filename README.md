@@ -121,7 +121,7 @@ NovaStar Proxy or Zabbix elsewhere ──► TCP 5203 ──► NovaStar Proxy s
 - A Windows service, **NovaStar Proxy server**, does the work, so the ports stay available with nobody logged in. It runs as LocalService.
 - Each port listens on one chosen address and serves only its **Allowed Clients**, with a firewall rule limited to them. Server mode is off until you turn it on.
 
-To set it up, put the program in `C:\Program Files\NovaStar Proxy`, then open **Settings → GUI → Server ports**. Tick **Share COM ports on the network**, add a row per COM port, list the allowed clients, and **Save**. Saving asks for administrator approval. The test steps are in [Part 3 of the test guide](docs/testing.md#part-3-server-mode-sharing-the-mctrl300s).
+To set it up, open **Settings → GUI → Server ports**. Tick **Share COM ports on the network**, add a row per COM port, list the allowed clients, and **Save**. Saving asks for administrator approval. If the program isn't in `C:\Program Files\NovaStar Proxy`, saving copies it there, because the service must run a file standard users can't replace. The test steps are in [Part 3 of the test guide](docs/testing.md#part-3-server-mode-sharing-the-mctrl300s).
 
 ## Files
 
