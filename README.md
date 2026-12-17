@@ -32,7 +32,7 @@ com0com is still supported as a fallback; see the appendix of the installation g
 
 Step-by-step instructions, including checking the result, upgrading and uninstalling, are in **[docs/installation.md](docs/installation.md)**. In short:
 
-1. **Copy `NovaStarProxy.exe`** to `C:\Program Files\NovaStar Proxy\` and run it. An icon appears in the notification area. To start it at logon, put a shortcut in `shell:startup`.
+1. **Download `NovaStarProxy-<version>-win-x64.zip`** from the [latest release](https://github.com/vcns/novastar-proxy/releases/latest) and unzip it. Copy `NovaStarProxy.exe` to `C:\Program Files\NovaStar Proxy\` and run it. An icon appears in the notification area. To start it at logon, put a shortcut in `shell:startup`.
 2. **Add a profile.** Right-click the icon and choose **Settings → GUI**, then **Add**. Enter the controller's address and port (normally 5200).
    - The app chooses the local COM port: the next number above every COM port already used or reserved on the PC, including ports of unplugged devices.
 3. **Save, then approve creating the virtual port** at the Windows prompt. This is the only step that needs admin rights.
@@ -156,7 +156,9 @@ dotnet test NovaStarProxy.slnx                                # edition tests, p
 dotnet publish src/NovaStarProxy -p:PublishProfile=win-x64    # -> artifacts\publish\win-x64\NovaStarProxy.exe
 ```
 
-**Including the driver.** The bridge embeds the virtual COM driver package when a *signed* package is present in `external\virtual-com\out\Release\package`. Build and sign it there by following the virtual-com README, or point `-p:VirtualComPackageDir=...` at another signed package. Without it, the app can still use existing ports and com0com, but it can't create VCNS ports itself.
+**Including the driver.** The bridge embeds the virtual COM driver package when a *signed* package is present in `external\virtual-com\out\Release\package`. Build and sign it there by following the virtual-com README, or point `-p:VirtualComPackageDir=...` at another signed package. `scripts\Get-DriverPackage.ps1` downloads and checks the signed package from the virtual-com release the submodule is pinned to; then build with `-p:VirtualComPackageDir=artifacts\virtual-com\package\`, as CI does. Without a package, the app can still use existing ports and com0com, but it can't create VCNS ports itself.
+
+**Releases.** GitHub Actions builds and tests every pull request and every push to `main`, with the driver from that virtual-com release installed on the runner, and uploads the release files as a build artefact. A push to `main` whose `<Version>` in `src/NovaStarProxy/NovaStarProxy.csproj` has no `v<version>` tag yet also publishes that GitHub release. To release a change, raise the version in its pull request. The submodule must sit on a virtual-com release tag, so that the bridge and the driver come from the same release.
 
 **Tests against a real port.** With a VCNS port installed, `$env:VCOM_TEST_PORT='COM20'; dotnet test NovaStarProxy.slnx` also runs the bridge's end-to-end tests through the real driver: a `System.IO.Ports` client, the bridge, TCP, and a fake controller.
 
