@@ -117,7 +117,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
                 </tbody>
               </table>
               <div class='buttons'><span>Add</span><span>Remove</span><span>Create missing virtual ports…</span></div>
-              <p class='muted'>Connection options: connect timeout, release interval, in-use detection window, Zabbix reminder, hex logging · <span>Save</span> <span>Close</span></p>
+              <p class='muted'>Connection options: connect timeout, release interval, in-use detection window, Network Monitoring reminder, hex logging · <span>Save</span> <span>Close</span></p>
             </div>
           </figure>
           <p class='section-note'>The COM number is the next one above every COM port in use or reserved on this PC, including USB adapters that are unplugged. That keeps virtual ports clear of real hardware, such as COM3–COM8 for MCTRL300s. Pick a different suggestion from the drop-down if you prefer.</p>
@@ -143,11 +143,11 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           <p class='section-label'>Step 5</p>
           <h2>Connect NovaLCT.</h2>
           <div class='callout-stack'>
-            <div class='stage'><span class='stage-number'>1</span><div><h3>Pause Zabbix</h3><p>Pause polling for this controller. The controller accepts only one TCP session, so monitoring and NovaLCT can't use it at the same time.</p></div></div>
-            <div class='stage'><span class='stage-number'>2</span><div><h3>Start</h3><p>Right-click the tray icon and choose <strong>Start → COM9 → 192.168.10.50:5200</strong>. Confirm the Zabbix reminder with <strong>Connect</strong>; you can tick "Don't show this reminder again".</p></div></div>
+            <div class='stage'><span class='stage-number'>1</span><div><h3>Pause Network Monitoring</h3><p>Pause polling for this controller. The controller accepts only one TCP session, so monitoring and NovaLCT can't use it at the same time.</p></div></div>
+            <div class='stage'><span class='stage-number'>2</span><div><h3>Start</h3><p>Right-click the tray icon and choose <strong>Start → COM9 → 192.168.10.50:5200</strong>. Confirm the Network Monitoring reminder with <strong>Connect</strong>; you can tick "Don't show this reminder again".</p></div></div>
             <div class='stage'><span class='stage-number'>3</span><div><h3>Wait for green</h3><p>The icon turns amber while connecting, then green with a "COM9 connected" notification. A failure is explained in a message; see <a href='troubleshooting.html'>Troubleshooting</a>.</p></div></div>
             <div class='stage'><span class='stage-number'>4</span><div><h3>Use NovaLCT</h3><p>Select COM9 in NovaLCT, or let it search for controllers, and work as you would over a local connection.</p></div></div>
-            <div class='stage'><span class='stage-number'>5</span><div><h3>Disconnect</h3><p>Choose <strong>COM9 — Connected → Disconnect</strong>. The session closes cleanly and the notification reminds you to resume Zabbix polling.</p></div></div>
+            <div class='stage'><span class='stage-number'>5</span><div><h3>Disconnect</h3><p>Choose <strong>COM9 — Connected → Disconnect</strong>. The session closes cleanly and the notification reminds you to resume Network Monitoring.</p></div></div>
           </div>
           <p>While COM9 isn't connected, NovaLCT sees it as a serial port with nothing plugged in. Its CTS, DSR and DCD lines rise only once the controller has accepted the session.</p>
         </section>
@@ -222,7 +222,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
                 <tr><td><strong>Local COM Port</strong></td><td>The port NovaLCT uses. The list offers existing virtual ports and the next free numbers.</td></tr>
                 <tr><td><strong>Device</strong></td><td>Optional. The controller's model. Typing suggests from NovaStar's current range (76 models, from the NovaPro UHD Jr and MCTRL300 to the VX Pro, COEX, H series, Taurus players and receiving cards) and models you've used before.</td></tr>
                 <tr><td><strong>Virtual Port</strong></td><td>Read-only status of that port. See the values below.</td></tr>
-                <tr><td><strong>Notes</strong></td><td>Optional, one line: the Zabbix host to pause, a site contact, anything useful.</td></tr>
+                <tr><td><strong>Notes</strong></td><td>Optional, one line: the Network Monitoring host to pause, a site contact, anything useful.</td></tr>
                 <tr><td><strong>Proxy-side Port</strong></td><td>Leave blank. Only fill it in to use another virtual serial driver's port pair; enter the port at the other end of that pair.</td></tr>
               </tbody>
             </table>
@@ -249,7 +249,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
                 <tr><td>Connect timeout</td><td>5 s</td><td>1–120 s</td><td>How long to wait for the controller to accept the connection.</td></tr>
                 <tr><td>Release interval after disconnect</td><td>2 s</td><td>0–60 s</td><td>After a session to a controller closes, wait this long before connecting to it again, so it has released the session.</td></tr>
                 <tr><td>In-use detection window</td><td>1500 ms</td><td>0–10000 ms</td><td>If the controller closes a new connection within this time, report <strong>Port in use</strong>.</td></tr>
-                <tr><td>Remind me to pause Zabbix polling</td><td>On</td><td></td><td>Shows the reminder before each connection.</td></tr>
+                <tr><td>Remind me to pause Network Monitoring</td><td>On</td><td></td><td>Shows the reminder before each connection.</td></tr>
                 <tr><td>Log forwarded data in hex</td><td>Off</td><td></td><td>Records every byte in the log. For troubleshooting only: the data can include controller configuration.</td></tr>
               </tbody>
             </table>
@@ -284,7 +284,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
         <section id='sharing' class='section'>
           <p class='section-label'>Server mode</p>
           <h2>Sharing USB controllers on the network.</h2>
-          <p>MCTRL300s and other controllers on a management PC's USB ports can only be reached from that PC. Server mode shares them: each COM port listens on its own TCP port and behaves exactly like a UHD Jr on port 5200. NovaStar Proxy on any other PC can then reach them, and so can Zabbix. COM3 is shared on <strong>5203</strong>, COM4 on <strong>5204</strong>, and so on.</p>
+          <p>MCTRL300s and other controllers on a management PC's USB ports can only be reached from that PC. Server mode shares them: each COM port listens on its own TCP port and behaves exactly like a UHD Jr on port 5200. NovaStar Proxy on any other PC can then reach them, and so can Network Monitoring. COM3 is shared on <strong>5203</strong>, COM4 on <strong>5204</strong>, and so on.</p>
           <figure class='diagram'>
             <svg viewBox='0 0 960 250' role='img' aria-labelledby='share-title share-desc'>
               <title id='share-title'>Reaching a USB-attached MCTRL300 from another PC</title>
@@ -330,15 +330,15 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <li>Close NovaLCT on this PC, and anything else that opens the controllers' COM ports. A COM port can only be open in one program at a time.</li>
             <li>Open <strong>Settings → GUI</strong>, choose the <strong>Server ports</strong> tab and tick <strong>Share COM ports on the network</strong>.</li>
             <li>Choose <strong>Add</strong> for each controller. Each row suggests the next COM port, TCP port 5200 + the COM number, this PC's address, and its subnet as the allowed clients. Give it a <strong>Label</strong>, such as "Acme Leeds – MCTRL300 #1", so the status, tray menu and server log say which controller it is.</li>
-            <li>Under <strong>Allowed Clients</strong>, list the PCs that may connect, such as engineers' workstations and the Zabbix server or proxy. Leave the serial settings at 115200 8N1 unless your controllers use others.</li>
+            <li>Under <strong>Allowed Clients</strong>, list the PCs that may connect, such as engineers' workstations and the Network Monitoring server or proxy. Leave the serial settings at 115200 8N1 unless your controllers use others.</li>
             <li>Choose <strong>Save</strong> and approve the Windows prompt. The service starts, and the firewall allows only the listed clients. The message lists what was done, including any copy to Program Files.</li>
             <li>Check each row's <strong>Status</strong> says <strong>Listening</strong>. The tray menu's <strong>Server</strong> entry shows the same.</li>
           </ol>
           <h3>On another PC</h3>
           <p>Add a profile as usual, with the management PC as <strong>Target Server</strong> and the shared port, e.g. <strong>5203</strong>, as <strong>Target Port</strong>. Start it and use NovaLCT exactly as you would with a UHD Jr.</p>
           <div class='callout'>
-            <h3>Zabbix</h3>
-            <p>A shared MCTRL300 looks to Zabbix like a UHD Jr: the same single-session TCP behaviour, on a different port. Point a copy of the UHD Jr's checks at the management PC and port 5203. Some items may need adjusting if the MCTRL300 answers differently. The usual rule still applies: while Zabbix polls, NovaStar Proxy reports <strong>Port in use</strong>, so pause polling before you connect.</p>
+            <h3>Network Monitoring</h3>
+            <p>A shared MCTRL300 looks to Network Monitoring like a UHD Jr: the same single-session TCP behaviour, on a different port. Point a copy of the UHD Jr's checks at the management PC and port 5203. Some checks may need adjusting if the MCTRL300 answers differently. The usual rule still applies: while Network Monitoring polls, NovaStar Proxy reports <strong>Port in use</strong>, so pause polling before you connect.</p>
           </div>
           <p>The full reference, including what server mode changes on the PC and how to switch it off, is on the <a href='https://vcns.github.io/virtual-com/bridge.html#server-mode'>VCNS Virtual COM Bridge</a> page.</p>
         </section>
@@ -365,7 +365,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           <p>Profiles and settings are kept. If the new version includes a newer driver, it's installed the next time a port is created. Windows won't let you replace the file while the old version is still running, which is why you exit first. If you start a new copy from another folder while an older one is still running, it says which version is running and offers to close it; choose <strong>Close it and start this copy</strong>.</p>
           <div class='callout'>
             <h3>From 1.0 to 1.1</h3>
-            <p>Version 1.1 is built on the VCNS Virtual COM Bridge, but nothing changes for you. It uses the same settings folder and log files, keeps your profiles and virtual ports, and remembers whether you turned off the Zabbix reminder.</p>
+            <p>Version 1.1 is built on the VCNS Virtual COM Bridge, but little changes for you. It uses the same settings folder and log files, and keeps your profiles and virtual ports. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.</p>
           </div>
         </section>
 

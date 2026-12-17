@@ -63,7 +63,7 @@
         <section id='components' class='section'>
           <p class='section-label'>Architecture</p>
           <h2>Four parts.</h2>
-          <p>NovaStar Proxy is the NovaStar edition of the <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a>, which VCNS develops in the open alongside the virtual COM driver. The four parts below come from the bridge. NovaStar Proxy adds its name, NovaLCT wording, port 5200 as the default, and the Zabbix reminder, and keeps its own settings folder and logs.</p>
+          <p>NovaStar Proxy is the NovaStar edition of the <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a>, which VCNS develops in the open alongside the virtual COM driver. The four parts below come from the bridge. NovaStar Proxy adds its name, NovaLCT wording, port 5200 as the default, and the Network Monitoring reminder, and keeps its own settings folder and logs.</p>
           <div class='definition-grid'>
             <div><dt>Tray interface</dt><dd>Notification-area icon, menu, Settings window, notifications and dialogs.</dd></div>
             <div><dt>Configuration</dt><dd>Profiles and options in JSON, validated on every save and written atomically.</dd></div>
@@ -102,14 +102,14 @@
         <section id='single-session' class='section'>
           <p class='section-label'>Safety</p>
           <h2>Single-session protection.</h2>
-          <p>The UHD Jr's TCP port behaves as a single-session serial bridge: while one client is connected, it drops any other. Monitoring tools such as Zabbix use the same port. The proxy is built so that it can't cause a conflict silently.</p>
+          <p>The UHD Jr's TCP port behaves as a single-session serial bridge: while one client is connected, it drops any other. Network Monitoring uses the same port. The proxy is built so that it can't cause a conflict silently.</p>
           <div class='table-wrap'>
             <table>
               <thead><tr><th scope='col'>Risk</th><th scope='col'>Safeguard</th></tr></thead>
               <tbody>
                 <tr><td>Two profiles opening the same controller</td><td>Refused at start. The lock matches the configured name and every resolved address.</td></tr>
                 <tr><td>Reconnecting before the controller has released the last session</td><td>Configurable release interval (default 2 s) after every disconnect.</td></tr>
-                <tr><td>Zabbix or another client already holds the session</td><td>Detected when the controller closes the new connection straight away, or before sending anything. Reported as <strong>Port in use</strong>. The other session is left alone.</td></tr>
+                <tr><td>Network Monitoring or another client already holds the session</td><td>Detected when the controller closes the new connection straight away, or before sending anything. Reported as <strong>Port in use</strong>. The other session is left alone.</td></tr>
                 <tr><td>The proxy competing with monitoring in the background</td><td>No automatic connection at start-up and no automatic reconnection, ever.</td></tr>
                 <tr><td>Forgetting to hand over</td><td>A reminder to pause polling before connecting, and to resume it after disconnecting.</td></tr>
               </tbody>

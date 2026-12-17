@@ -4,7 +4,7 @@
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <title>FAQ · NovaStar Proxy</title>
-  <meta name='description' content='Frequently asked questions about NovaStar Proxy: compatibility, the single-session controller, Zabbix, COM port numbers, security, administrator rights, the driver and signing.'>
+  <meta name='description' content='Frequently asked questions about NovaStar Proxy: compatibility, the single-session controller, Network Monitoring, COM port numbers, security, administrator rights, the driver and signing.'>
   <link rel='icon' href='favicon.ico'>
   <link rel='stylesheet' href='styles.css'>
 </head>
@@ -22,7 +22,7 @@
         <ul>
           <li>Free and open source (MS-PL)</li>
           <li>Windows 10 1809+ and Windows 11, 64-bit</li>
-          <li>No changes to the controller, NovaLCT or Zabbix</li>
+          <li>No changes to the controller, NovaLCT or Network Monitoring</li>
           <li>Outgoing connections only, never automatic</li>
         </ul>
       </aside>
@@ -47,7 +47,7 @@
           <ul>
             <li><a href='#about'>About</a></li>
             <li><a href='#compatibility'>Compatibility</a></li>
-            <li><a href='#sessions'>Sessions and Zabbix</a></li>
+            <li><a href='#sessions'>Sessions and Network Monitoring</a></li>
             <li><a href='#com-ports'>COM ports</a></li>
             <li><a href='#security'>Security and privacy</a></li>
             <li><a href='#driver'>Driver and signing</a></li>
@@ -75,11 +75,11 @@
             </article>
             <article class='faq-item'>
               <h3>How does it relate to the VCNS Virtual COM Bridge?</h3>
-              <p>NovaStar Proxy is the bridge's NovaStar edition. The <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a> is the general-purpose application, for any device with a raw TCP serial port. NovaStar Proxy is the same application with NovaLCT wording, port 5200 as the default, and the Zabbix reminder. Fixes and improvements to the bridge reach NovaStar Proxy too.</p>
+              <p>NovaStar Proxy is the bridge's NovaStar edition. The <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a> is the general-purpose application, for any device with a raw TCP serial port. NovaStar Proxy is the same application with NovaLCT wording, port 5200 as the default, and the Network Monitoring reminder. Fixes and improvements to the bridge reach NovaStar Proxy too.</p>
             </article>
             <article class='faq-item'>
               <h3>Can it share USB-attached controllers on the network?</h3>
-              <p>Yes, with server mode. MCTRL300s on a management PC's COM ports each listen on their own TCP port (COM3 on 5203, COM4 on 5204 and so on), behaving like a UHD Jr on port 5200. NovaStar Proxy on other PCs, and Zabbix, reach them the same way they reach a UHD Jr. See <a href='user-guide.html#sharing'>Sharing USB controllers</a>.</p>
+              <p>Yes, with server mode. MCTRL300s on a management PC's COM ports each listen on their own TCP port (COM3 on 5203, COM4 on 5204 and so on), behaving like a UHD Jr on port 5200. NovaStar Proxy on other PCs, and Network Monitoring, reach them the same way they reach a UHD Jr. See <a href='user-guide.html#sharing'>Sharing USB controllers</a>.</p>
             </article>
             <article class='faq-item'>
               <h3>Do I still need NovaLCT?</h3>
@@ -121,19 +121,19 @@
 
         <section id='sessions' class='section'>
           <p class='section-label'>Sessions</p>
-          <h2>Sessions and Zabbix.</h2>
+          <h2>Sessions and Network Monitoring.</h2>
           <div class='faq-list'>
             <article class='faq-item'>
               <h3>What does "Port in use" mean?</h3>
-              <p>The controller accepts one TCP session at a time and dropped the proxy's connection, almost always because another client, often Zabbix, already holds it. Pause that client and start again. See <a href='troubleshooting.html#in-use'>Port in use</a>.</p>
+              <p>The controller accepts one TCP session at a time and dropped the proxy's connection, almost always because another client, often Network Monitoring, already holds it. Pause that client and start again. See <a href='troubleshooting.html#in-use'>Port in use</a>.</p>
             </article>
             <article class='faq-item'>
-              <h3>Will it knock Zabbix, or a colleague, off the controller?</h3>
+              <h3>Will it knock Network Monitoring, or a colleague, off the controller?</h3>
               <p>No. The controller drops the newcomer, not the existing session, and the proxy reports that instead of retrying. It never takes a session from anyone.</p>
             </article>
             <article class='faq-item'>
-              <h3>Does it pause and resume Zabbix for me?</h3>
-              <p>No. It reminds you before connecting and after disconnecting, but it doesn't change Zabbix. You can switch the reminder off in Settings.</p>
+              <h3>Does it pause and resume Network Monitoring for me?</h3>
+              <p>No. It reminds you before connecting and after disconnecting, but it doesn't change your Network Monitoring. You can switch the reminder off in Settings.</p>
             </article>
             <article class='faq-item'>
               <h3>Why doesn't it reconnect automatically?</h3>
@@ -156,7 +156,7 @@
           <div class='faq-list'>
             <article class='faq-item'>
               <h3>We look after screens for dozens of customers. How do we keep track?</h3>
-              <p>Give each profile a <strong>Customer</strong>, a <strong>Label</strong>, the controller <strong>Device</strong> and any <strong>Notes</strong> (such as the Zabbix host to pause). The tray menu groups controllers by customer, Settings can filter and sort them, and Device Manager names each port after its customer and label, e.g. "Acme Ltd, Leeds – Main hall LED wall (COM9)". See <a href='user-guide.html#organising'>Many customers</a>.</p>
+              <p>Give each profile a <strong>Customer</strong>, a <strong>Label</strong>, the controller <strong>Device</strong> and any <strong>Notes</strong> (such as the Network Monitoring host to pause). The tray menu groups controllers by customer, Settings can filter and sort them, and Device Manager names each port after its customer and label, e.g. "Acme Ltd, Leeds – Main hall LED wall (COM9)". See <a href='user-guide.html#organising'>Many customers</a>.</p>
             </article>
             <article class='faq-item'>
               <h3>Why was I given COM9?</h3>

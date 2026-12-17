@@ -37,14 +37,14 @@ Step-by-step instructions, including checking the result, upgrading and uninstal
    - The app chooses the local COM port: the next number above every COM port already used or reserved on the PC, including ports of unplugged devices.
 3. **Save, then approve creating the virtual port** at the Windows prompt. This is the only step that needs admin rights.
 
-Existing COM ports (for example COM3–COM8 used by MCTRL300 USB connections) are never opened, renamed or modified. Settings refuses any COM port that belongs to another device.
+Existing COM ports (for example COM3–COM5 may be used by existing MCTRL300 USB connections) are never opened, renamed or modified. Settings refuses any COM port that belongs to another device.
 
 ## Daily use
 
-1. Pause Zabbix polling for the controller. Its TCP port accepts only one session at a time.
-2. Right-click the tray icon and choose **Start → COM9 → 192.168.10.50:5200**. The app shows a reminder about Zabbix (you can turn this off in Settings).
+1. Pause Network Monitoring for the controller. Its TCP port accepts only one session at a time.
+2. Right-click the tray icon and choose **Start → COM9 → 192.168.10.50:5200**. The app shows a reminder about Network Monitoring (you can turn this off in Settings).
 3. When the icon turns green and the "COM9 connected" notification appears, open NovaLCT and use COM9.
-4. When finished, right-click the icon and choose **COM9 — Connected → Disconnect**. Resume Zabbix polling.
+4. When finished, right-click the icon and choose **COM9 — Connected → Disconnect**. Resume Network Monitoring.
 
 How COM9 appears to NovaLCT:
 - While the profile isn't connected, COM9 behaves like a serial port with nothing plugged in. CTS, DSR and DCD are low.
@@ -69,14 +69,14 @@ The **Start** submenu shows each enabled profile's state (Stopped, Connected, "L
 
 | Message | Cause |
 | --- | --- |
-| **Port in use** | The controller accepted the connection and then closed it immediately, or before sending any data. It does this when another client, usually Zabbix, already holds its single session. The other client's session is not disturbed. Pause it and start again. |
+| **Port in use** | The controller accepted the connection and then closed it immediately, or before sending any data. It does this when another client, usually Network Monitoring, already holds its single session. The other client's session is not disturbed. Pause it and start again. |
 | **Refused** | The host is reachable but nothing is listening on that TCP port. |
 | **No response / timed out** | The host didn't answer within the connect timeout. Check the network, VPN or firewall. |
 | **Unreachable / host not found** | There's no network route, or the host name doesn't resolve. |
 | **Virtual port error** | The virtual port is missing or not running, or its proxy end is already in use by another program. |
 | **Connection lost** | The link dropped mid-session. A dead link is detected within about 30 s, even when no data is flowing. |
 
-Lost connections are never re-established automatically. Reconnecting is always your decision, so the proxy never competes with Zabbix for the session.
+Lost connections are never re-established automatically. Reconnecting is always your decision, so the proxy never competes with Network Monitoring for the session.
 
 ## Settings
 
@@ -85,7 +85,7 @@ Lost connections are never re-established automatically. Reconnecting is always 
 | Connect timeout | 5 s | How long to wait for the controller to accept the TCP connection. |
 | Release interval | 2 s | After a session to a controller closes, how long to wait before connecting to it again, so the controller has time to release it. |
 | In-use detection window | 1500 ms | If the controller closes a new connection within this time, the app reports **Port in use**. |
-| Zabbix reminder | On | Shows the pause-Zabbix reminder before each connection. |
+| Network Monitoring reminder | On | Shows the reminder to pause Network Monitoring before each connection. |
 | Log forwarded data | Off | Writes every forwarded byte to the log in hex. Use it only for troubleshooting: the data can include controller configuration. |
 
 Rules enforced when saving:
@@ -109,10 +109,10 @@ Shared ports in server mode have a **Label** too.
 
 ## Server mode: sharing USB controllers
 
-Server mode works the other way round. It shares a management PC's own COM ports, such as MCTRL300s on USB, on TCP ports, so NovaStar Proxy on other PCs and Zabbix can reach them over the network:
+Server mode works the other way round. It shares a management PC's own COM ports, such as MCTRL300s on USB, on TCP ports, so NovaStar Proxy on other PCs and Network Monitoring can reach them over the network:
 
 ```
-NovaStar Proxy or Zabbix elsewhere ──► TCP 5203 ──► NovaStar Proxy server (service) ──► COM3 ──► MCTRL300
+NovaStar Proxy or Network Monitoring elsewhere ──► TCP 5203 ──► NovaStar Proxy server (service) ──► COM3 ──► MCTRL300
 ```
 
 - Each shared port behaves like the UHD Jr on 5200: raw TCP, one client at a time, and any other client accepted and closed straight away, which NovaStar Proxy reports as **Port in use**.
@@ -143,7 +143,7 @@ The log records start and exit, every connection attempt with its target and COM
 
 ## Building from source
 
-NovaStar Proxy is the NovaStar edition of the **VCNS Virtual COM Bridge**, which lives in the [virtual-com](https://github.com/vcns/virtual-com) repository with the driver. This repository holds only what makes it NovaStar Proxy: the product name, NovaLCT wording, port 5200 as the default, the Zabbix reminder, and the documentation. Everything else, including the tray app, Settings window and the bridge itself, comes from the submodule.
+NovaStar Proxy is the NovaStar edition of the **VCNS Virtual COM Bridge**, which lives in the [virtual-com](https://github.com/vcns/virtual-com) repository with the driver. This repository holds only what makes it NovaStar Proxy: the product name, NovaLCT wording, port 5200 as the default, the Network Monitoring reminder, and the documentation. Everything else, including the tray app, Settings window and the bridge itself, comes from the submodule.
 
 Requirements:
 - the .NET 10 SDK;
@@ -164,7 +164,7 @@ Layout:
 
 | Path | Contents |
 | --- | --- |
-| `src/NovaStarProxy` | The edition: `NovaStarEdition` (names, wording, defaults, Zabbix reminder) and `Main` |
+| `src/NovaStarProxy` | The edition: `NovaStarEdition` (names, wording, defaults, Network Monitoring reminder) and `Main` |
 | `tests/NovaStarProxy.Tests` | Checks that the edition keeps version 1.0's folders, log names and defaults |
 | `external/virtual-com` | The driver, its .NET library, and the bridge engine and desktop app (submodule) |
 | `docs/` | [Requirements specification](docs/requirements.md), [installation guide](docs/installation.md) and [test guide](docs/testing.md) |
@@ -173,7 +173,7 @@ Layout:
 ## Design notes and limitations
 
 - The serial settings NovaLCT selects (baud rate, parity and so on) are stored by the driver and reported to the proxy, which shows them in the tray menu and logs them when a connection starts. They have no effect on the TCP link, which has no physical line settings.
-- Session locking works across profiles in this application, matching both the configured name and the resolved address. Other applications such as Zabbix can only be detected through the controller's "in use" behaviour.
+- Session locking works across profiles in this application, matching both the configured name and the resolved address. Other applications such as Network Monitoring can only be detected through the controller's "in use" behaviour.
 
 ## Licence
 

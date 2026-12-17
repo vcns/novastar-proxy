@@ -44,10 +44,10 @@ The log is under **Settings → Open log file**.
 1. Install NovaStar Proxy and create the first virtual port by following the [installation guide](installation.md), including its check that the port is running.
 2. Before installing anything, note the existing COM ports (Device Manager, *Ports (COM & LPT)*). Expect COM3–COM8 for the MCTRL300s.
 3. Add one profile for the UHD Jr, save, and approve creating the virtual port. The suggested number should be above every existing port, e.g. **COM9**.
-4. Pause Zabbix polling for the UHD Jr.
+4. Pause Network Monitoring for the UHD Jr.
 5. Start the profile from the tray, and wait for the green icon and the "connected" notification.
 6. In NovaLCT, select COM9 and run controller discovery and **read-only** operations: read the receiving-card or screen configuration, and read the version information.
-7. Disconnect from the tray, then resume Zabbix.
+7. Disconnect from the tray, then resume Network Monitoring.
 
 **Pass:** NovaLCT finds the controller and the reads succeed. Record what NovaLCT showed and keep the log file.
 
@@ -96,9 +96,9 @@ This is Part 1.
 
 ### 7. Session exclusivity
 
-1. With Zabbix polling running (or another client connected to port 5200), start the profile.
+1. With Network Monitoring polling (or another client connected to port 5200), start the profile.
 2. Confirm the app reports **Port in use**.
-3. Confirm Zabbix keeps polling without errors caused by the attempt.
+3. Confirm Network Monitoring keeps polling without errors caused by the attempt.
 4. Try starting two profiles that point at the same controller. The second must be refused.
 
 ### 8. Disconnect and reconnect
@@ -150,7 +150,7 @@ Server mode shares the management host's COM3–COM8 on TCP ports 5203–5208, b
 
 1. Start `NovaStarProxy.exe` (1.1.1 or later) from any folder, such as the one you copied it to. Running it as administrator isn't needed.
 2. **Settings → GUI → Server ports**. Tick **Share COM ports on the network**.
-3. Choose **Add**. Expect **COM3**, TCP **5203**, the host's main address under **Listen On**, and its subnet under **Allowed Clients**. Narrow Allowed Clients to the workstation's address, and add the Zabbix server's (or proxy's) address if it will poll.
+3. Choose **Add**. Expect **COM3**, TCP **5203**, the host's main address under **Listen On**, and its subnet under **Allowed Clients**. Narrow Allowed Clients to the workstation's address, and add the Network Monitoring server's (or proxy's) address if it will poll.
 4. Set Baud, Format and Flow Control to the MCTRL300's settings, then **Save** and approve the Windows prompt.
 5. **Pass:** "Server settings applied". If you started it outside Program Files, the details say it copied the program to `C:\Program Files\NovaStar Proxy` for the service, and that folder holds `NovaStarProxy.exe` and `service-copy.txt`. The row's Status says **Listening**, and the tray's **Server** entry lists COM3 on TCP 5203.
 
@@ -182,10 +182,10 @@ Get-NetTCPConnection -State Listen -LocalPort 5203
 - **Restart the host without logging in.** From the workstation, connecting to 5203 should work: the service starts on its own.
 - **Port clash:** set a row's TCP Port to one something else listens on. Expect "Not listening: TCP port … is already in use".
 
-### 5. Zabbix
+### 5. Network Monitoring
 
-1. Copy the UHD Jr's Zabbix template or item for the MCTRL300, changing only the host and port (5203). Some items may need adjusting if the MCTRL300 answers differently from the UHD Jr.
-2. **Pass:** Zabbix polls the MCTRL300 through 5203, and NovaStar Proxy on the workstation reports **Port in use** while a poll is connected, as it does for the UHD Jr.
+1. Copy the UHD Jr's Network Monitoring template or check for the MCTRL300, changing only the host and port (5203). Some checks may need adjusting if the MCTRL300 answers differently from the UHD Jr.
+2. **Pass:** Network Monitoring polls the MCTRL300 through 5203, and NovaStar Proxy on the workstation reports **Port in use** while a poll is connected, as it does for the UHD Jr.
 
 ### 6. Switching off
 

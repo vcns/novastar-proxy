@@ -21,7 +21,7 @@ public sealed class NovaStarEditionTests
     [Fact]
     public void Shared_com_ports_are_numbered_from_the_UHD_Jr_port()
     {
-        // COM3 is shared on 5203, so a Zabbix template for the UHD Jr only needs its port changed.
+        // COM3 is shared on 5203, so a Network Monitoring template for the UHD Jr only needs its port changed.
         Assert.Equal(5200, Edition.ServerPortBase);
     }
 
@@ -37,11 +37,11 @@ public sealed class NovaStarEditionTests
     }
 
     [Fact]
-    public void Zabbix_reminder_names_the_endpoint_and_port()
+    public void Network_Monitoring_reminder_names_the_endpoint_and_port()
     {
         var reminder = Assert.IsType<Vcns.VirtualCom.Bridge.ConnectReminder>(Edition.ConnectReminder);
         Assert.Contains("{endpoint}", reminder.Text);
         Assert.Contains("{port}", reminder.Text);
-        Assert.Contains("Zabbix", reminder.AfterDisconnect);
+        Assert.Contains("Network Monitoring", reminder.AfterDisconnect);
     }
 }

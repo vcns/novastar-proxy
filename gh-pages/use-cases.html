@@ -4,7 +4,7 @@
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <title>Use cases · NovaStar Proxy</title>
-  <meta name='description' content='Who uses NovaStar Proxy and how: remote configuration of LED screens, managing many controllers, working alongside Zabbix monitoring, and out-of-hours support.'>
+  <meta name='description' content='Who uses NovaStar Proxy and how: remote configuration of LED screens, managing many controllers, working alongside Network Monitoring, and out-of-hours support.'>
   <link rel='icon' href='favicon.ico'>
   <link rel='stylesheet' href='styles.css'>
 </head>
@@ -87,10 +87,10 @@
 
         <section id='monitoring' class='section'>
           <p class='section-label'>Use case</p>
-          <h2>Work alongside Zabbix monitoring.</h2>
+          <h2>Work alongside Network Monitoring.</h2>
           <div class='section-grid'>
             <div>
-              <p>Many estates poll their controllers with Zabbix or a similar system over the same TCP port NovaLCT needs. The UHD Jr accepts one session at a time and drops any second client, so monitoring and configuration have to take turns.</p>
+              <p>Many estates poll their controllers with a Network Monitoring system over the same TCP port NovaLCT needs. The UHD Jr accepts one session at a time and drops any second client, so monitoring and configuration have to take turns.</p>
               <p>NovaStar Proxy makes that handover explicit and safe:</p>
               <ul class='bullets'>
                 <li>It reminds you to pause polling before each connection.</li>
@@ -101,7 +101,7 @@
             </div>
             <div class='callout'>
               <h3>No changes to monitoring</h3>
-              <p>The proxy doesn't touch Zabbix: no configuration, schedules or templates. Pausing and resuming polling stays part of your normal procedure.</p>
+              <p>The proxy doesn't touch your Network Monitoring: no configuration, schedules or templates. Pausing and resuming polling stays part of your normal procedure.</p>
             </div>
           </div>
         </section>
@@ -116,7 +116,7 @@
           <p class='section-label'>Use case</p>
           <h2>Mixed USB and network estates.</h2>
           <p>A management PC often has controllers on USB too, each with its own COM port from NovaStar's USB driver. NovaStar Proxy recognises those ports and never uses, renames or reconfigures them, and new virtual ports are numbered above them. NovaLCT can use local and remote controllers side by side.</p>
-          <p>With <a href='user-guide.html#sharing'>server mode</a>, those USB controllers stop being tied to that one PC. Each is shared on its own TCP port (an MCTRL300 on COM3 becomes 5203) and behaves like a UHD Jr on 5200. Engineers reach it from their own PCs with NovaStar Proxy, and Zabbix monitors it over the network with the same kind of checks it uses for the UHD Jr.</p>
+          <p>With <a href='user-guide.html#sharing'>server mode</a>, those USB controllers stop being tied to that one PC. Each is shared on its own TCP port (an MCTRL300 on COM3 becomes 5203) and behaves like a UHD Jr on 5200. Engineers reach it from their own PCs with NovaStar Proxy, and Network Monitoring watches it over the network with the same kind of checks it uses for the UHD Jr.</p>
         </section>
 
         <section id='limits' class='section'>
@@ -133,7 +133,7 @@
             </article>
             <article class='card'>
               <h3>Not automatic</h3>
-              <p>It doesn't discover controllers, reconnect by itself, or pause and resume Zabbix for you. Those are deliberate choices to keep the controller's single session predictable.</p>
+              <p>It doesn't discover controllers, reconnect by itself, or pause and resume Network Monitoring for you. Those are deliberate choices to keep the controller's single session predictable.</p>
             </article>
           </div>
         </section>
