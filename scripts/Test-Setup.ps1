@@ -59,11 +59,16 @@ function Wait-Until([scriptblock] $Condition, [int] $Seconds = 30) {
 
 function Invoke-Installer([string] $Exe, [string] $Name, [string[]] $Arguments = @()) {
     $log = Join-Path $work "$Name.log"
-    $process = Start-Process $Exe -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`"") + $Arguments) -Wait -PassThru
+    # Not Start-Process -Wait: that also waits for every process Setup starts, including the program it starts again,
+    # which keeps running. Allow 5 minutes, then fail with the log rather than hang.
+    $process = Start-Process $Exe -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`"") + $Arguments) -PassThru
+    $null = $process.Handle # keeps the exit code readable after the process ends
+    $finished = $process.WaitForExit(300000)
     Write-Host "::group::$Name log"
     if (Test-Path $log) { Get-Content $log }
     Write-Host '::endgroup::'
-    Check ($process.ExitCode -eq 0) "$Name finished (exit code $($process.ExitCode))"
+    Check $finished "$Name finished within 5 minutes"
+    Check ($process.ExitCode -eq 0) "$Name succeeded (exit code $($process.ExitCode))"
 }
 
 function Get-ServiceProgram {
@@ -98,7 +103,9 @@ $job = Join-Path $work 'server-job.json'
 @{ Server = @{ Enabled = $true; Ports = @(@{
     Enabled = $true; ComPort = $ComPort; Label = 'Setup test'; TcpPort = $tcpPort; ListenAddress = '0.0.0.0'; AllowedClients = @('0.0.0.0/0')
 }) } } | ConvertTo-Json -Depth 5 | Set-Content $job
-$helper = Start-Process $legacyExe -ArgumentList '--port-task', "`"$job`"" -Wait -PassThru
+$helper = Start-Process $legacyExe -ArgumentList '--port-task', "`"$job`"" -PassThru
+$null = $helper.Handle
+Check $helper.WaitForExit(120000) 'the 1.1-style copy applied the server settings within 2 minutes'
 if (Test-Path "$job.result") { (Get-Content "$job.result" | ConvertFrom-Json).Log }
 Check ($helper.ExitCode -eq 0) 'the 1.1-style copy turned server mode on'
 Check ((Get-ServiceProgram) -eq $legacyExe) "server mode runs $legacyExe"

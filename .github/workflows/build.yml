@@ -123,6 +123,7 @@ jobs:
       # throwaway VM. COM20, from the driver step, is the port server mode shares.
       - name: Test Setup
         shell: pwsh
+        timeout-minutes: 15
         env:
           VERSION: ${{ steps.version.outputs.version }}
           SELF_SIGNED: ${{ steps.driver.outputs.self-signed }}
