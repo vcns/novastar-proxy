@@ -13,25 +13,32 @@ Allow about 10 minutes. Then do the proof-of-concept test in [testing.md](testin
 
 ## 1. Install the program
 
-1. Download `NovaStarProxy-<version>-win-x64.zip` from the [latest release](https://github.com/vcns/novastar-proxy/releases/latest) and unzip it. It holds `NovaStarProxy.exe` and, while the driver is test-signed, `vcom-test-signing.cer` for section 2.
-2. Create `C:\Program Files\NovaStar Proxy` and copy **`NovaStarProxy.exe`** into it. Copying into Program Files needs administrator approval; normal users then can't modify the file.
-3. Right-click the .exe, choose **Properties**, and tick **Unblock** if it's there.
-4. Double-click it to start it. Until the program itself is code-signed, SmartScreen may warn the first time: choose **More info → Run anyway**.
-5. A connector icon appears in the notification area. If you don't see it, click the **^** arrow by the clock. To keep it visible, go to Settings → Personalisation → Taskbar → Other system tray icons and turn on NovaStar Proxy.
-6. Optional: to start it at logon, press **Win + R**, type `shell:startup`, and put a shortcut to the .exe in the folder that opens.
+1. Download **`NovaStarProxy-<version>-setup.exe`** from the [latest release](https://github.com/vcns/novastar-proxy/releases/latest) and run it. Until Setup is code-signed, SmartScreen may warn: choose **More info → Run anyway**. Then approve the administrator prompt.
+2. Accept the licence, and choose the options. All are ticked to begin with:
+   - **Start NovaStar Proxy when anyone signs in to Windows.**
+   - **Check for new versions, and offer to install them.** See [Updates](#updates).
+   - **Trust the VCNS test certificate**, for test builds only. Section 2 explains it.
+3. Choose **Install**. NovaStar Proxy goes in `C:\Program Files\VCNS\NovaStarProxy`, with a Start menu shortcut and an entry in **Settings → Apps → Installed apps**. Leave **Start NovaStar Proxy** ticked and choose **Finish**.
+4. A connector icon appears in the notification area. If you don't see it, click the **^** arrow by the clock. To keep it visible, go to Settings → Personalisation → Taskbar → Other system tray icons and turn on NovaStar Proxy.
+
+To install without questions, for example from a script, run `NovaStarProxy-<version>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` as administrator. Add `/MERGETASKS="!startup"` or `/MERGETASKS="!updates"` to untick an option.
+
+Upgrading from 1.1 or earlier? Run Setup the same way: see [From 1.1 or earlier](#from-11-or-earlier).
 
 ## 2. Test builds only: trust the test certificate
 
 Skip this section for production-signed builds.
 
-You'll need the file `vcom-test-signing.cer` from the release zip, or the one that came with your test build. In an **administrator** PowerShell, run:
+Setup's **Trust the VCNS test certificate** option does this for you. It adds `vcom-test-signing.cer`, the certificate the release's driver is signed with, to the PC's *Trusted Root Certification Authorities* and *Trusted Publishers*.
+
+To do it by hand instead, for example for `NovaStarProxy.exe` used without Setup, download `vcom-test-signing.cer` from the release. In an **administrator** PowerShell in that folder, run:
 
 ```powershell
 Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\Root
 Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher
 ```
 
-This tells Windows to trust software signed with that certificate on this PC. Remove the trust when testing is over:
+This tells Windows to trust software signed with that certificate on this PC. Uninstalling NovaStar Proxy leaves the trust in place, because other VCNS tools may use it. Remove it when testing is over:
 
 ```powershell
 Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher |
@@ -75,24 +82,44 @@ How the port behaves for NovaLCT:
 
 ## Upgrading
 
-1. Right-click the tray icon and choose **Exit**.
-2. Replace `NovaStarProxy.exe` with the new version.
-3. Start it again.
+### Updates
+
+The installed program checks for a newer release a minute after it starts, then once a day. When there is one, it asks:
+
+- **Install now.** It downloads Setup from the release and checks it against the release's `SHA256SUMS.txt`. Windows asks for administrator approval. Setup then closes NovaStar Proxy, which ends any connection in progress, updates the program, starts the server-mode service again if server mode is on, and starts NovaStar Proxy again.
+- **Later.** It asks again the next day.
+- **Skip this version.** It doesn't offer that version again, only later ones.
+
+Only the copy Setup installed checks, and only while Setup's **Check for new versions** option is on: run Setup again to change it. The check's own log is `%LOCALAPPDATA%\NovaStarProxy\logs\updates.log`. With nobody signed in, nothing checks: the server-mode service is updated with the program, the next time someone installs an update.
+
+To update by hand, run the newer Setup. It keeps the options chosen last time.
 
 Profiles and settings are kept in `%APPDATA%\NovaStarProxy\config.json`. If a release includes a newer driver, it is installed the next time a port is created.
 
-Only one copy runs at a time. If you start a new version from another folder while an older one is still running, the new one says which version is running and offers **Close it and start this copy**. Version 1.0 doesn't have this: starting 1.0 while another copy runs only opens that copy's Settings window.
+### From 1.1 or earlier
 
-**From 1.0 to 1.1.** Version 1.1 is built on the VCNS Virtual COM Bridge, but uses the same settings folder, log files and virtual ports. Profiles carry over. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.
+Run Setup once, as in section 1. It:
+
+- closes the running copy and installs NovaStar Proxy in `C:\Program Files\VCNS\NovaStarProxy`;
+- moves server mode, if it's on, to the new program: the service and its firewall rules run it from then on, and the service starts again with its settings unchanged;
+- removes the copy in `C:\Program Files\NovaStar Proxy`, and any shortcut to it in a Startup folder.
+
+Profiles, settings and virtual ports carry over. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.
+
+### Without Setup
+
+`NovaStarProxy.exe` from the release also runs on its own, from any folder, but doesn't update itself. To upgrade it, exit it from the tray icon, replace the file and start it again.
+
+Only one copy runs at a time. If you start a new version from another folder while an older one is still running, the new one says which version is running and offers **Close it and start this copy**. Version 1.0 doesn't have this: starting 1.0 while another copy runs only opens that copy's Settings window.
 
 ## Uninstalling
 
-1. **Remove the virtual ports.** In Settings → GUI, remove each profile, choose **Save**, and accept the offer to remove the unused virtual ports.
-2. **Switch server mode off**, if it's on. On the Server ports tab, untick **Share COM ports on the network** and choose **Save**. That removes the service, its firewall rules and any program copy it made in Program Files.
-3. **Exit.** Right-click the tray icon and choose **Exit**.
-4. **Delete the program files.** Delete `C:\Program Files\NovaStar Proxy` and the startup shortcut, if you made one.
-5. **Optional: remove the driver package.** In an administrator prompt, run `pnputil /enum-drivers` and find the entry whose *Original Name* is `vcnsvcom.inf`. Then run `pnputil /delete-driver oemNN.inf /uninstall`, using that entry's published name.
-6. **Optional: delete settings and logs.** Delete `%APPDATA%\NovaStarProxy` (settings) and `%LOCALAPPDATA%\NovaStarProxy` (logs).
+1. **Remove the virtual ports.** In Settings → GUI, remove each profile, choose **Save**, and accept the offer to remove the unused virtual ports. Uninstalling doesn't remove them.
+2. **Uninstall NovaStar Proxy.** In **Settings → Apps → Installed apps**, find **NovaStar Proxy** and choose **Uninstall**. It closes NovaStar Proxy and, if server mode is on, removes its service and firewall rules. Then it deletes the program, its shortcuts and Setup's settings.
+   - For a copy used without Setup, switch server mode off instead: on the Server ports tab, untick **Share COM ports on the network** and choose **Save**. That removes the service, its firewall rules and any program copy it made in Program Files. Then exit it from the tray icon and delete the file and any shortcut to it.
+3. **Optional: remove the driver package.** In an administrator prompt, run `pnputil /enum-drivers` and find the entry whose *Original Name* is `vcnsvcom.inf`. Then run `pnputil /delete-driver oemNN.inf /uninstall`, using that entry's published name.
+4. **Optional: delete settings and logs.** Delete `%APPDATA%\NovaStarProxy` (settings), `%LOCALAPPDATA%\NovaStarProxy` (logs and the update check's choices) and `%ProgramData%\NovaStarProxy` (server mode's settings and logs).
+5. **Optional: remove the trust in the test certificate**, with the command in section 2.
 
 ## Appendix: com0com instead
 

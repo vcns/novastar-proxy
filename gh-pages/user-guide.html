@@ -21,7 +21,7 @@
         <h2>You'll need</h2>
         <ul>
           <li>Windows 10 1809+ or Windows 11, 64-bit</li>
-          <li><code>NovaStarProxy.exe</code> (and, for test builds, <code>vcom-test-signing.cer</code>)</li>
+          <li><code>NovaStarProxy-<em>version</em>-setup.exe</code>, from the latest release</li>
           <li>Network access from this PC to the controller's TCP port, normally 5200</li>
           <li>Someone who can approve an administrator prompt, once per new port</li>
           <li>NovaLCT</li>
@@ -56,7 +56,7 @@
             <li><a href='#several'>Several controllers</a></li>
             <li><a href='#sharing'>Sharing USB controllers</a></li>
             <li><a href='#logs'>Logs and diagnostics</a></li>
-            <li><a href='#upgrade'>Upgrading</a></li>
+            <li><a href='#upgrade'>Updates and upgrading</a></li>
             <li><a href='#uninstall'>Uninstalling</a></li>
             <li><a href='#com0com'>Using com0com</a></li>
           </ul>
@@ -68,14 +68,12 @@
           <p class='section-label'>Step 1</p>
           <h2>Install the program.</h2>
           <ol class='steps'>
-            <li>Download <code>NovaStarProxy-<em>version</em>-win-x64.zip</code> from the <a href='https://github.com/vcns/novastar-proxy/releases/latest'>latest release</a> and unzip it.</li>
-            <li>Create the folder <code>C:\Program Files\NovaStar Proxy</code> and copy <code>NovaStarProxy.exe</code> into it. Copying into Program Files needs administrator approval; it also means standard users can't modify the file.</li>
-            <li>Right-click the .exe, choose <strong>Properties</strong>, and tick <strong>Unblock</strong> if it's shown.</li>
-            <li>Double-click it. Until the program itself is code-signed, SmartScreen may warn the first time: choose <strong>More info → Run anyway</strong>.</li>
+            <li>Download <code>NovaStarProxy-<em>version</em>-setup.exe</code> from the <a href='https://github.com/vcns/novastar-proxy/releases/latest'>latest release</a> and run it. Until Setup is code-signed, SmartScreen may warn: choose <strong>More info → Run anyway</strong>. Then approve the administrator prompt.</li>
+            <li>Accept the licence and choose the options. All are ticked to begin with: <strong>Start NovaStar Proxy when anyone signs in to Windows</strong>, <strong>Check for new versions</strong> (see <a href='#upgrade'>Updates</a>) and, for test builds, <strong>Trust the VCNS test certificate</strong> (step 2).</li>
+            <li>Choose <strong>Install</strong>. NovaStar Proxy goes in <code>C:\Program Files\VCNS\NovaStarProxy</code>, with a Start menu shortcut and an entry in <strong>Settings → Apps → Installed apps</strong>. Leave <strong>Start NovaStar Proxy</strong> ticked and choose <strong>Finish</strong>.</li>
             <li>A connector icon appears in the notification area. If you can't see it, click the <strong>^</strong> arrow by the clock. To keep it visible, go to Settings → Personalisation → Taskbar → Other system tray icons and turn on NovaStar Proxy.</li>
-            <li>Optional: to start it at logon, press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>shell:startup</code>, and put a shortcut to the .exe in the folder that opens.</li>
           </ol>
-          <p>There's no separate driver to install. The virtual COM driver is inside the .exe and is installed the first time you create a port.</p>
+          <p>There's no separate driver to install. The virtual COM driver is inside the program and is installed the first time you create a port. Upgrading from 1.1 or earlier? Run Setup the same way: it moves NovaStar Proxy, and server mode if it's on, to the new folder. See <a href='#upgrade'>Upgrading</a>.</p>
         </section>
 
         <section id='test-certificate' class='section'>
@@ -85,10 +83,10 @@
             <h3>Only until production signing</h3>
             <p>Production builds will be signed by VCNS Tech Ltd, and you'll skip this step. Trusting a test certificate lets anything signed with it install on this PC, so remove the trust when testing is over.</p>
           </div>
-          <p>In an <strong>administrator</strong> PowerShell window, in the folder with <code>vcom-test-signing.cer</code>:</p>
+          <p>Setup's <strong>Trust the VCNS test certificate</strong> option does this for you. To do it by hand instead, for example for <code>NovaStarProxy.exe</code> used without Setup, download <code>vcom-test-signing.cer</code> from the release and run this in an <strong>administrator</strong> PowerShell window, in its folder:</p>
 <pre><code>Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\Root
 Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher</code></pre>
-          <p>To remove it later:</p>
+          <p>Uninstalling NovaStar Proxy leaves the trust in place, because other VCNS tools may use it. To remove it later:</p>
 <pre><code>Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher |
     Where-Object Subject -like 'CN=VCNS Virtual COM*' | Remove-Item</code></pre>
         </section>
@@ -327,7 +325,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
           </figure>
           <h3>On the PC with the controllers</h3>
           <ol class='steps'>
-            <li>Start NovaStar Proxy. Server mode runs it as a Windows service, which needs a program file standard users can't replace, so if it isn't in <code>C:\Program Files\NovaStar Proxy</code> already, saving copies it there for the service.</li>
+            <li>Start NovaStar Proxy. Server mode runs it as a Windows service, which needs a program file standard users can't replace: the copy Setup installed in Program Files is used as it is, and updates restart the service. A copy run without Setup from another folder is copied to <code>C:\Program Files\NovaStar Proxy</code> for the service.</li>
             <li>Close NovaLCT on this PC, and anything else that opens the controllers' COM ports. A COM port can only be open in one program at a time.</li>
             <li>Open <strong>Settings → GUI</strong>, choose the <strong>Server ports</strong> tab and tick <strong>Share COM ports on the network</strong>.</li>
             <li>Choose <strong>Add</strong> for each controller. Each row suggests the next COM port, TCP port 5200 + the COM number, this PC's address, and its subnet as the allowed clients. Give it a <strong>Label</strong>, such as "Acme Leeds – MCTRL300 #1", so the status, tray menu and server log say which controller it is.</li>
@@ -357,29 +355,29 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
 
         <section id='upgrade' class='section'>
           <p class='section-label'>Maintenance</p>
-          <h2>Upgrading.</h2>
-          <ol class='steps'>
-            <li>Right-click the tray icon and choose <strong>Exit</strong>.</li>
-            <li>Replace <code>NovaStarProxy.exe</code> with the new version.</li>
-            <li>Start it again.</li>
-          </ol>
-          <p>Profiles and settings are kept. If the new version includes a newer driver, it's installed the next time a port is created. Windows won't let you replace the file while the old version is still running, which is why you exit first. If you start a new copy from another folder while an older one is still running, it says which version is running and offers to close it; choose <strong>Close it and start this copy</strong>.</p>
+          <h2>Updates and upgrading.</h2>
+          <p>The installed program checks for a newer release a minute after it starts, then once a day. When there is one, it asks:</p>
+          <ul>
+            <li><strong>Install now.</strong> It downloads Setup from the release and checks it against the release's <code>SHA256SUMS.txt</code>. Windows asks for administrator approval. Setup then closes NovaStar Proxy, which ends any connection in progress, updates the program, starts the server-mode service again if server mode is on, and starts NovaStar Proxy again.</li>
+            <li><strong>Later.</strong> It asks again the next day.</li>
+            <li><strong>Skip this version.</strong> It doesn't offer that version again, only later ones.</li>
+          </ul>
+          <p>Only the copy Setup installed checks, and only while Setup's <strong>Check for new versions</strong> option is on: run Setup again to change it. To update by hand, run the newer Setup; it keeps the options chosen last time. Profiles and settings are kept. If the new version includes a newer driver, it's installed the next time a port is created.</p>
           <div class='callout'>
-            <h3>From 1.0 to 1.1</h3>
-            <p>Version 1.1 is built on the VCNS Virtual COM Bridge, but little changes for you. It uses the same settings folder and log files, and keeps your profiles and virtual ports. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.</p>
+            <h3>From 1.1 or earlier</h3>
+            <p>Run Setup once. It closes the running copy, installs NovaStar Proxy in <code>C:\Program Files\VCNS\NovaStarProxy</code>, and removes the copy in <code>C:\Program Files\NovaStar Proxy</code> with any Startup shortcut to it. If server mode is on, its service and firewall rules move to the new program and it starts again with its settings unchanged. Profiles, settings and virtual ports carry over. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.</p>
           </div>
+          <p><strong>Without Setup.</strong> <code>NovaStarProxy.exe</code> from the release also runs on its own from any folder, but doesn't update itself. To upgrade it, exit it from the tray menu, replace the file and start it again. If you start a new copy from another folder while an older one is still running, it says which version is running and offers to close it; choose <strong>Close it and start this copy</strong>.</p>
         </section>
 
         <section id='uninstall' class='section'>
           <p class='section-label'>Maintenance</p>
           <h2>Uninstalling.</h2>
           <ol class='steps'>
-            <li>In Settings, remove each profile, <strong>Save</strong>, and accept the offer to remove the unused virtual ports.</li>
-            <li>If server mode is on, untick <strong>Share COM ports on the network</strong> on the Server ports tab and <strong>Save</strong>. That removes the service, its firewall rules and any program copy it made.</li>
-            <li>Choose <strong>Exit</strong> from the tray menu.</li>
-            <li>Delete <code>C:\Program Files\NovaStar Proxy</code> and any startup shortcut.</li>
+            <li>In Settings, remove each profile, <strong>Save</strong>, and accept the offer to remove the unused virtual ports. Uninstalling doesn't remove them.</li>
+            <li>In <strong>Settings → Apps → Installed apps</strong>, find <strong>NovaStar Proxy</strong> and choose <strong>Uninstall</strong>. It closes NovaStar Proxy and, if server mode is on, removes its service and firewall rules, then deletes the program, its shortcuts and Setup's settings. For a copy used without Setup, untick <strong>Share COM ports on the network</strong> on the Server ports tab and <strong>Save</strong> instead, choose <strong>Exit</strong> from the tray menu, and delete the file.</li>
             <li>Optional: in an administrator prompt, run <code>pnputil /enum-drivers</code>, find <em>Original Name: vcnsvcom.inf</em>, and remove it with <code>pnputil /delete-driver oemNN.inf /uninstall</code>.</li>
-            <li>Optional: delete <code>%APPDATA%\NovaStarProxy</code> (settings) and <code>%LOCALAPPDATA%\NovaStarProxy</code> (logs), and remove any test certificate (step 2).</li>
+            <li>Optional: delete <code>%APPDATA%\NovaStarProxy</code> (settings), <code>%LOCALAPPDATA%\NovaStarProxy</code> (logs and the update check's choices) and <code>%ProgramData%\NovaStarProxy</code> (server mode's settings and logs), and remove the trust in the test certificate (step 2).</li>
           </ol>
         </section>
 

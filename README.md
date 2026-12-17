@@ -17,7 +17,7 @@ The proxy never interprets NovaStar commands. It doesn't add, remove or reorder 
 | Item | Notes |
 | --- | --- |
 | Windows 10 1809 or later, or Windows 11, 64-bit | Works with Secure Boot on; no test-signing mode. |
-| `NovaStarProxy.exe` | A single self-contained file. No .NET runtime needs installing. |
+| `NovaStarProxy-<version>-setup.exe` | Installs it in `C:\Program Files\VCNS\NovaStarProxy`. The program is a single self-contained file: no .NET runtime needs installing. |
 
 A normal application can't create a COM port by itself, so the proxy includes a virtual COM port driver: [**virtual-com**](https://github.com/vcns/virtual-com).
 - It is a user-mode driver, so it doesn't depend on kernel-driver signing, including Windows 11's 2026 removal of trust for older cross-signed kernel drivers.
@@ -32,12 +32,16 @@ com0com is still supported as a fallback; see the appendix of the installation g
 
 Step-by-step instructions, including checking the result, upgrading and uninstalling, are in **[docs/installation.md](docs/installation.md)**. In short:
 
-1. **Download `NovaStarProxy-<version>-win-x64.zip`** from the [latest release](https://github.com/vcns/novastar-proxy/releases/latest) and unzip it. Copy `NovaStarProxy.exe` to `C:\Program Files\NovaStar Proxy\` and run it. An icon appears in the notification area. To start it at logon, put a shortcut in `shell:startup`.
+1. **Download and run `NovaStarProxy-<version>-setup.exe`** from the [latest release](https://github.com/vcns/novastar-proxy/releases/latest). It installs NovaStar Proxy in `C:\Program Files\VCNS\NovaStarProxy`, starts it at sign-in, and offers to trust the driver's test certificate. An icon appears in the notification area.
 2. **Add a profile.** Right-click the icon and choose **Settings → GUI**, then **Add**. Enter the controller's address and port (normally 5200).
    - The app chooses the local COM port: the next number above every COM port already used or reserved on the PC, including ports of unplugged devices.
 3. **Save, then approve creating the virtual port** at the Windows prompt. This is the only step that needs admin rights.
 
 Existing COM ports (for example COM3–COM5 may be used by existing MCTRL300 USB connections) are never opened, renamed or modified. Settings refuses any COM port that belongs to another device.
+
+**Updates.** The installed program checks the [releases](https://github.com/vcns/novastar-proxy/releases) a minute after it starts and then daily. When there's a newer version it asks: **Install now**, **Later** or **Skip this version**. Installing needs administrator approval once; NovaStar Proxy then closes, ending any connection in progress, updates itself and the server-mode service, and starts again. Setup checks the download against the release's `SHA256SUMS.txt` before running it. To turn checking off, run Setup again and untick **Check for new versions**.
+
+Upgrading from 1.1 or earlier: run Setup once. It moves NovaStar Proxy, and server mode if it's on, from `C:\Program Files\NovaStar Proxy` to the new folder. To use the program without Setup, download `NovaStarProxy.exe` from the release on its own; it doesn't update itself.
 
 ## Daily use
 
@@ -121,7 +125,7 @@ NovaStar Proxy or Network Monitoring elsewhere ──► TCP 5203 ──► Nova
 - A Windows service, **NovaStar Proxy server**, does the work, so the ports stay available with nobody logged in. It runs as LocalService.
 - Each port listens on one chosen address and serves only its **Allowed Clients**, with a firewall rule limited to them. Server mode is off until you turn it on.
 
-To set it up, open **Settings → GUI → Server ports**. Tick **Share COM ports on the network**, add a row per COM port, list the allowed clients, and **Save**. Saving asks for administrator approval. If the program isn't in `C:\Program Files\NovaStar Proxy`, saving copies it there, because the service must run a file standard users can't replace. The test steps are in [Part 3 of the test guide](docs/testing.md#part-3-server-mode-sharing-the-mctrl300s).
+To set it up, open **Settings → GUI → Server ports**. Tick **Share COM ports on the network**, add a row per COM port, list the allowed clients, and **Save**. Saving asks for administrator approval. The service runs the installed program in `C:\Program Files\VCNS\NovaStarProxy`, and updates restart it. A copy run without Setup from a folder standard users can change is copied to `C:\Program Files\NovaStar Proxy` for the service instead, because the service must run a file standard users can't replace. The test steps are in [Part 3 of the test guide](docs/testing.md#part-3-server-mode-sharing-the-mctrl300s).
 
 ## Files
 
@@ -130,6 +134,7 @@ To set it up, open **Settings → GUI → Server ports**. Tick **Share COM ports
 | Configuration (JSON) | `%APPDATA%\NovaStarProxy\config.json`. The previous version is kept as `config.json.bak`. A save replaces the file atomically, so a failed save never damages it. |
 | Logs | `%LOCALAPPDATA%\NovaStarProxy\logs\novastar-proxy-YYYYMMDD.log`, kept for 30 days. Open it from **Settings → Open log file**. |
 | Server mode settings | `%ProgramData%\NovaStarProxy\server.json`, changeable only by administrators. |
+| Update check | `%LOCALAPPDATA%\NovaStarProxy\updates.json` (a skipped version) and `logs\updates.log`. Setup's settings are in `HKLM\SOFTWARE\VCNS\NovaStarProxy`. |
 | Server mode log and status | `%ProgramData%\NovaStarProxy\service\logs\novastar-proxy-server-YYYYMMDD.log` and `status.json`. Open the log from the tray's **Server → Open server log folder**. |
 
 The log records start and exit, every connection attempt with its target and COM port, the result and reason, NovaLCT's serial settings when the connection starts, and the bytes forwarded in each direction. The configuration contains no credentials.
@@ -138,6 +143,7 @@ The log records start and exit, every connection attempt with its target and COM
 
 - The proxy connects only to the endpoints you configure, and only when you start them.
 - Unless server mode is on, it doesn't listen on any network port, accepts no remote commands, and doesn't change firewall settings.
+- The installed program contacts `api.github.com` once a day to look for a newer release. Updates install only when someone chooses **Install now** and approves the administrator prompt, and only a Setup whose SHA-256 matches the release's `SHA256SUMS.txt` is run. Neither Setup nor the program is code-signed yet, so the checksum is only as trustworthy as the GitHub repository.
 - With server mode on, each shared port listens on one address, for listed clients only, with a matching firewall rule. The service runs as LocalService, from Program Files, with settings only administrators can change.
 - The TCP link to the controller is unencrypted, and NovaStar's protocol has no authentication, so anyone allowed to connect can drive the controller. Use a trusted network or VPN, and keep allowed clients tight.
 
@@ -156,9 +162,11 @@ dotnet test NovaStarProxy.slnx                                # edition tests, p
 dotnet publish src/NovaStarProxy -p:PublishProfile=win-x64    # -> artifacts\publish\win-x64\NovaStarProxy.exe
 ```
 
+**Setup** is built with [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 or later from `installer\NovaStarProxy.iss`: `ISCC /DAppVersion=<version> /DPublishDir=<publish folder> [/DCertificate=<path>\vcom-test-signing.cer] installer\NovaStarProxy.iss`. It runs the program's own `--setup-prepare`, `--setup-finish` and `--setup-uninstall` steps, which close running copies and move the server-mode service, around copying the file. `scripts\Test-Setup.ps1` tests an upgrade, reinstall and uninstall end to end; it changes Program Files, a service and firewall rules, so run it only on a throwaway machine, as CI does.
+
 **Including the driver.** The bridge embeds the virtual COM driver package when a *signed* package is present in `external\virtual-com\out\Release\package`. Build and sign it there by following the virtual-com README, or point `-p:VirtualComPackageDir=...` at another signed package. `scripts\Get-DriverPackage.ps1` downloads and checks the signed package from the virtual-com release the submodule is pinned to; then build with `-p:VirtualComPackageDir=artifacts\virtual-com\package\`, as CI does. Without a package, the app can still use existing ports and com0com, but it can't create VCNS ports itself.
 
-**Releases.** GitHub Actions builds and tests every pull request and every push to `main`, with the driver from that virtual-com release installed on the runner, and uploads the release files as a build artefact. A push to `main` whose `<Version>` in `src/NovaStarProxy/NovaStarProxy.csproj` has no `v<version>` tag yet also publishes that GitHub release. To release a change, raise the version in its pull request. The submodule must sit on a virtual-com release tag, so that the bridge and the driver come from the same release.
+**Releases.** GitHub Actions builds and tests every pull request and every push to `main`, with the driver from that virtual-com release installed on the runner, builds Setup and tests it with `scripts\Test-Setup.ps1`, and uploads the release files as a build artefact. A push to `main` whose `<Version>` in `src/NovaStarProxy/NovaStarProxy.csproj` has no `v<version>` tag yet also publishes that GitHub release, which installed copies then offer as an update. To release a change, raise the version in its pull request. The submodule must sit on a virtual-com release tag, so that the bridge and the driver come from the same release.
 
 **Tests against a real port.** With a VCNS port installed, `$env:VCOM_TEST_PORT='COM20'; dotnet test NovaStarProxy.slnx` also runs the bridge's end-to-end tests through the real driver: a `System.IO.Ports` client, the bridge, TCP, and a fake controller.
 
@@ -166,8 +174,9 @@ Layout:
 
 | Path | Contents |
 | --- | --- |
-| `src/NovaStarProxy` | The edition: `NovaStarEdition` (names, wording, defaults, Network Monitoring reminder) and `Main` |
-| `tests/NovaStarProxy.Tests` | Checks that the edition keeps version 1.0's folders, log names and defaults |
+| `src/NovaStarProxy` | The edition: `NovaStarEdition` (names, wording, defaults, Network Monitoring reminder) and `Main`; `Setup/` (Setup's steps) and `Updates/` (the update check) |
+| `tests/NovaStarProxy.Tests` | Checks that the edition keeps version 1.0's folders, log names and defaults, and the update check's reading of releases |
+| `installer/` | Setup's Inno Setup script |
 | `external/virtual-com` | The driver, its .NET library, and the bridge engine and desktop app (submodule) |
 | `docs/` | [Requirements specification](docs/requirements.md), [installation guide](docs/installation.md) and [test guide](docs/testing.md) |
 | `gh-pages/` | The documentation website |
