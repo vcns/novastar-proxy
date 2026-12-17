@@ -29,7 +29,7 @@
           <li>Built for the NovaPro UHD Jr on TCP port 5200</li>
           <li>Lives in the notification area; start and stop connections from its menu</li>
           <li>Connects only when you start a profile, never in the background</li>
-          <li>Protects the controller's single session, and tells you when Zabbix or another client has it</li>
+          <li>Protects the controller's single session, and tells you when Network Monitoring or another client has it</li>
           <li>Forwards bytes unchanged, with no protocol decoding</li>
           <li>Includes its own virtual COM port driver; nothing else to install</li>
           <li>One self-contained <code>.exe</code>; no .NET install needed</li>
@@ -98,7 +98,7 @@
           <figure class='diagram'>
             <svg viewBox='0 0 960 250' role='img' aria-labelledby='np-title np-desc'>
               <title id='np-title'>NovaStar Proxy architecture</title>
-              <desc id='np-desc'>NovaLCT opens COM9, a VCNS virtual COM port. NovaStar Proxy, in the tray, connects the other end of that port to the controller's TCP port 5200 over the network. Zabbix also polls the controller, and the controller allows only one session at a time.</desc>
+              <desc id='np-desc'>NovaLCT opens COM9, a VCNS virtual COM port. NovaStar Proxy, in the tray, connects the other end of that port to the controller's TCP port 5200 over the network. Network Monitoring also polls the controller, and the controller allows only one session at a time.</desc>
               <defs>
                 <marker id='arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
                   <path d='M0,0 L10,5 L0,10 z' fill='#373737'/>
@@ -127,7 +127,7 @@
                 <text x='630' y='108' fill='#666666' font-size='13'>bytes unchanged, both ways</text>
 
                 <rect x='770' y='180' width='180' height='56' fill='#ffffff' stroke='#373737' stroke-dasharray='6 4'/>
-                <text x='860' y='205' fill='#222222' font-size='15' font-weight='700'>Zabbix polling</text>
+                <text x='860' y='205' fill='#222222' font-size='15' font-weight='700'>Network Monitoring</text>
                 <text x='860' y='224' fill='#666666' font-size='13'>pause while you work</text>
                 <line x1='860' y1='176' x2='860' y2='134' stroke='#7a3d16' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#arrow)'/>
                 <text x='700' y='162' fill='#7a3d16' font-size='13' font-weight='700'>one session at a time</text>
@@ -136,7 +136,7 @@
             <figcaption>NovaLCT talks to COM9 as if the controller were plugged in. The proxy carries the bytes over TCP.</figcaption>
           </figure>
           <p>The virtual COM port comes from <a href='https://vcns.github.io/virtual-com/'>virtual-com</a>, VCNS's open-source user-mode serial driver. NovaStar Proxy installs it the first time you create a port. Because it's a user-mode driver, it works with Secure Boot on and isn't affected by Windows 11's 2026 removal of trust for older kernel drivers.</p>
-          <p>The application itself is the NovaStar edition of the <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a>, developed alongside the driver. NovaStar Proxy adds the NovaLCT wording, port 5200 as the default and the Zabbix reminder. See <a href='how-it-works.html'>How it works</a> for the details.</p>
+          <p>The application itself is the NovaStar edition of the <a href='https://vcns.github.io/virtual-com/bridge.html'>VCNS Virtual COM Bridge</a>, developed alongside the driver. NovaStar Proxy adds the NovaLCT wording, port 5200 as the default and the Network Monitoring reminder. See <a href='how-it-works.html'>How it works</a> for the details.</p>
         </section>
 
         <section id='features' class='section'>
@@ -149,7 +149,7 @@
             </article>
             <article class='card'>
               <h3>Single-session safe</h3>
-              <p>The UHD Jr allows one TCP session. The proxy refuses to open two to the same controller, waits a moment after disconnecting, and reports "port in use" if another client such as Zabbix already has it. It never interrupts that client.</p>
+              <p>The UHD Jr allows one TCP session. The proxy refuses to open two to the same controller, waits a moment after disconnecting, and reports "port in use" if another client such as Network Monitoring already has it. It never interrupts that client.</p>
             </article>
             <article class='card'>
               <h3>Honest cable</h3>
@@ -169,7 +169,7 @@
             </article>
             <article class='card'>
               <h3>Shares USB controllers</h3>
-              <p>Server mode puts a management PC's MCTRL300s on the network, each on its own TCP port (COM3 on 5203), behaving like a UHD Jr on 5200. NovaStar Proxy and Zabbix elsewhere reach them the same way. <a href='user-guide.html#sharing'>How to share them</a>.</p>
+              <p>Server mode puts a management PC's MCTRL300s on the network, each on its own TCP port (COM3 on 5203), behaving like a UHD Jr on 5200. NovaStar Proxy and Network Monitoring elsewhere reach them the same way. <a href='user-guide.html#sharing'>How to share them</a>.</p>
             </article>
           </div>
         </section>
@@ -178,10 +178,10 @@
           <p class='section-label'>Workflow</p>
           <h2>A typical session.</h2>
           <div class='callout-stack'>
-            <div class='stage'><span class='stage-number'>1</span><div><h3>Pause monitoring</h3><p>Pause Zabbix polling for the controller you're about to work on. The proxy reminds you.</p></div></div>
+            <div class='stage'><span class='stage-number'>1</span><div><h3>Pause monitoring</h3><p>Pause Network Monitoring for the controller you're about to work on. The proxy reminds you.</p></div></div>
             <div class='stage'><span class='stage-number'>2</span><div><h3>Start the profile</h3><p>Right-click the tray icon, choose <strong>Start → COM9 → 192.168.10.50:5200</strong>, and wait for the green icon and the "COM9 connected" notification.</p></div></div>
             <div class='stage'><span class='stage-number'>3</span><div><h3>Work in NovaLCT</h3><p>Use COM9 in NovaLCT as you would a locally connected controller.</p></div></div>
-            <div class='stage'><span class='stage-number'>4</span><div><h3>Disconnect and resume</h3><p>Choose <strong>COM9 → Disconnect</strong>, then resume Zabbix polling. The notification reminds you.</p></div></div>
+            <div class='stage'><span class='stage-number'>4</span><div><h3>Disconnect and resume</h3><p>Choose <strong>COM9 → Disconnect</strong>, then resume Network Monitoring. The notification reminds you.</p></div></div>
           </div>
         </section>
 

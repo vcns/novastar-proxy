@@ -12,7 +12,7 @@ Develop a lightweight Windows system-tray application that exposes a local virtu
 
 The primary use case is remote programming and management of a NovaStar NovaPro UHD Jr controller that is accessible over the network on TCP port 5200, but which NovaLCT expects to communicate with through a local COM port.
 
-The application must allow the user to establish and terminate connections on demand, without modifying the existing controller configuration or the existing Zabbix monitoring implementation.
+The application must allow the user to establish and terminate connections on demand, without modifying the existing controller configuration or the existing Network Monitoring implementation.
 
 ### 1.1 Design principles
 
@@ -21,7 +21,7 @@ The application must allow the user to establish and terminate connections on de
 - One-to-one mapping: Each configured target server, TCP port and local COM port forms a single connection profile.
 - On-demand connectivity: Do not connect to the remote controller until the user explicitly starts the relevant profile.
 - Minimal installation: Prefer a self-contained Windows executable, avoiding unnecessary runtime and third-party dependencies.
-- Preserve existing operation: Do not modify the controller's configuration, existing COM ports or the user's Zabbix monitoring scripts.
+- Preserve existing operation: Do not modify the controller's configuration, existing COM ports or the user's Network Monitoring scripts.
 
 ## 2. Proposed architecture
 
@@ -183,7 +183,7 @@ When a connection is stopped, the application shall:
 
 The application shall handle TCP timeouts, connection resets, network failures, application shutdown and remote controller unavailability.
 
-It shall not reconnect indefinitely without user awareness. If automatic reconnection is implemented, it must be configurable and must not silently compete with Zabbix for the controller's session.
+It shall not reconnect indefinitely without user awareness. If automatic reconnection is implemented, it must be configurable and must not silently compete with Network Monitoring for the controller's session.
 
 ## 4. Connection management and session locking
 
@@ -199,19 +199,19 @@ Requirements:
 - On disconnect, the application shall close the socket cleanly and allow a short configurable release interval before attempting another connection.
 - The application shall not automatically terminate another application's connection.
 
-The application cannot reliably determine whether an independent client, such as Zabbix, owns the remote session unless that client participates in a coordination mechanism. Therefore, connection conflicts must be handled conservatively.
+The application cannot reliably determine whether an independent client, such as Network Monitoring, owns the remote session unless that client participates in a coordination mechanism. Therefore, connection conflicts must be handled conservatively.
 
-### FR-10: Zabbix operational handover
+### FR-10: Network Monitoring operational handover
 
-The current operating procedure requires Zabbix polling to be paused before NovaLCT is used.
+The current operating procedure requires Network Monitoring to be paused before NovaLCT is used.
 
 The initial release shall:
 
-- Display a reminder when the user starts a profile, advising that conflicting Zabbix polling must be paused.
+- Display a reminder when the user starts a profile, advising that conflicting Network Monitoring must be paused.
 - Provide a clear connection status so the user knows when the proxy has connected and when it has disconnected.
-- Avoid making any changes to Zabbix configuration or polling schedules.
+- Avoid making any changes to Network Monitoring configuration or polling schedules.
 
-Integration with Zabbix to automate the pause and resume process may be considered as a future enhancement, but is not required for the first release.
+Integration with Network Monitoring to automate the pause and resume process may be considered as a future enhancement, but is not required for the first release.
 
 ## 5. Non-functional requirements
 
@@ -307,8 +307,8 @@ The following capabilities are explicitly excluded unless added to a later versi
 
 - Implementing or interpreting NovaStar register commands.
 - Reading or writing controller memory directly.
-- Replacing the existing Zabbix templates or polling scripts.
-- Automatically pausing and resuming Zabbix.
+- Replacing the existing Network Monitoring templates or polling scripts.
+- Automatically pausing and resuming Network Monitoring.
 - Discovering NovaStar controllers automatically.
 - Providing a remote access server or accepting inbound connections.
 - Managing the controller's configuration or changing its LAN/USB communication preference.
@@ -359,4 +359,4 @@ The specification is sufficiently detailed to begin design and prototyping. Thre
 - Connection lifecycle: The COM port should remain available to Windows, while the TCP connection is opened only when the user starts the profile. The implementation must confirm how the selected driver supports this lifecycle.
 - Multiple active profiles: The application should support multiple configured profiles, but simultaneous active connections should be allowed only when they target different endpoints and the driver supports the arrangement.
 
-The recommended first release is deliberately narrow: configure profiles, start and stop individual COM-to-TCP connections, forward bytes transparently, provide diagnostics and prove NovaLCT compatibility. Automated Zabbix coordination and other enhancements can follow after that works reliably.
+The recommended first release is deliberately narrow: configure profiles, start and stop individual COM-to-TCP connections, forward bytes transparently, provide diagnostics and prove NovaLCT compatibility. Automated Network Monitoring coordination and other enhancements can follow after that works reliably.

@@ -34,7 +34,7 @@ This tells Windows to trust software signed with that certificate on this PC. Re
 
 ```powershell
 Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher |
-    Where-Object Subject -eq 'CN=VCNS Virtual COM (test signing)' | Remove-Item
+    Where-Object Subject -like 'CN=VCNS Virtual COM*' | Remove-Item
 ```
 
 ## 3. Create the first virtual port
@@ -82,7 +82,7 @@ Profiles and settings are kept in `%APPDATA%\NovaStarProxy\config.json`. If a re
 
 Only one copy runs at a time. If you start a new version from another folder while an older one is still running, the new one says which version is running and offers **Close it and start this copy**. Version 1.0 doesn't have this: starting 1.0 while another copy runs only opens that copy's Settings window.
 
-**From 1.0 to 1.1.** Version 1.1 is built on the VCNS Virtual COM Bridge, but uses the same settings folder, log files and virtual ports. Profiles carry over, and so does the choice to turn off the Zabbix reminder.
+**From 1.0 to 1.1.** Version 1.1 is built on the VCNS Virtual COM Bridge, but uses the same settings folder, log files and virtual ports. Profiles carry over. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.
 
 ## Uninstalling
 
