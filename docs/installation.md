@@ -13,17 +13,18 @@ Allow about 10 minutes. Then do the proof-of-concept test in [testing.md](testin
 
 ## 1. Install the program
 
-1. Create `C:\Program Files\NovaStar Proxy` and copy **`NovaStarProxy.exe`** into it. Copying into Program Files needs administrator approval; normal users then can't modify the file.
-2. Right-click the .exe, choose **Properties**, and tick **Unblock** if it's there.
-3. Double-click it to start it. Until the program itself is code-signed, SmartScreen may warn the first time: choose **More info → Run anyway**.
-4. A connector icon appears in the notification area. If you don't see it, click the **^** arrow by the clock. To keep it visible, go to Settings → Personalisation → Taskbar → Other system tray icons and turn on NovaStar Proxy.
-5. Optional: to start it at logon, press **Win + R**, type `shell:startup`, and put a shortcut to the .exe in the folder that opens.
+1. Download `NovaStarProxy-<version>-win-x64.zip` from the [latest release](https://github.com/vcns/novastar-proxy/releases/latest) and unzip it. It holds `NovaStarProxy.exe` and, while the driver is test-signed, `vcom-test-signing.cer` for section 2.
+2. Create `C:\Program Files\NovaStar Proxy` and copy **`NovaStarProxy.exe`** into it. Copying into Program Files needs administrator approval; normal users then can't modify the file.
+3. Right-click the .exe, choose **Properties**, and tick **Unblock** if it's there.
+4. Double-click it to start it. Until the program itself is code-signed, SmartScreen may warn the first time: choose **More info → Run anyway**.
+5. A connector icon appears in the notification area. If you don't see it, click the **^** arrow by the clock. To keep it visible, go to Settings → Personalisation → Taskbar → Other system tray icons and turn on NovaStar Proxy.
+6. Optional: to start it at logon, press **Win + R**, type `shell:startup`, and put a shortcut to the .exe in the folder that opens.
 
 ## 2. Test builds only: trust the test certificate
 
 Skip this section for production-signed builds.
 
-You'll need the file `vcom-test-signing.cer` that came with the test build. In an **administrator** PowerShell, run:
+You'll need the file `vcom-test-signing.cer` from the release zip, or the one that came with your test build. In an **administrator** PowerShell, run:
 
 ```powershell
 Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\Root
