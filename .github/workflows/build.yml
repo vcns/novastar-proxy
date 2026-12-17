@@ -1,9 +1,10 @@
 name: build
 
 # Every pull request and every push to main is built and tested on Windows, with the signed driver from the
-# virtual-com release the submodule is pinned to, and uploads the release files as a build artefact. A push to main
-# whose version (<Version> in src/NovaStarProxy/NovaStarProxy.csproj) has no v<version> tag yet also publishes that
-# GitHub release. To release a change, raise the version in its pull request.
+# virtual-com release the submodule is pinned to. Setup is built and tested too, and the release files are uploaded
+# as a build artefact. A push to main whose version (<Version> in src/NovaStarProxy/NovaStarProxy.csproj) has no
+# v<version> tag yet also publishes that GitHub release, which installed copies then offer as an update. To release a
+# change, raise the version in its pull request.
 on:
   push:
     branches: [main]
@@ -100,7 +101,7 @@ jobs:
           PACKAGE_DIR: ${{ steps.driver.outputs.package-dir }}
         run: dotnet publish src/NovaStarProxy -p:PublishProfile=win-x64 "-p:VirtualComPackageDir=$env:PACKAGE_DIR"
 
-      - name: Collect the release files
+      - name: Build Setup
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -110,10 +111,36 @@ jobs:
           $exe = Get-Item artifacts\publish\win-x64\NovaStarProxy.exe
           $built = $exe.VersionInfo.ProductVersion -replace '\+.*$'
           if ($built -ne $env:VERSION) { throw "NovaStarProxy.exe is version $built, not $env:VERSION." }
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { $iscc = (Get-Command ISCC.exe -ErrorAction Stop).Source }
+          $defines = @("/DAppVersion=$env:VERSION", "/DPublishDir=$($exe.DirectoryName)", "/DOutputDir=$PWD\artifacts\setup")
+          if ($env:SELF_SIGNED -eq 'true') { $defines += "/DCertificate=$env:DIR\vcom-test-signing.cer" }
+          & $iscc /Qp @defines installer\NovaStarProxy.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit code $LASTEXITCODE)." }
+
+      # An upgrade from a copy installed the 1.1 way with server mode on, a reinstall and an uninstall, on this
+      # throwaway VM. COM20, from the driver step, is the port server mode shares.
+      - name: Test Setup
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SELF_SIGNED: ${{ steps.driver.outputs.self-signed }}
+        run: |
+          scripts\Test-Setup.ps1 -Setup "artifacts\setup\NovaStarProxy-$env:VERSION-setup.exe" `
+            -Program artifacts\publish\win-x64\NovaStarProxy.exe -ComPort COM20 -Certificate:($env:SELF_SIGNED -eq 'true')
+
+      - name: Collect the release files
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIR: ${{ steps.driver.outputs.dir }}
+          SELF_SIGNED: ${{ steps.driver.outputs.self-signed }}
+        run: |
           $release = New-Item -ItemType Directory artifacts\release -Force
-          $files = @($exe.FullName) + @(if ($env:SELF_SIGNED -eq 'true') { "$env:DIR\vcom-test-signing.cer" })
+          $files = @("artifacts\setup\NovaStarProxy-$env:VERSION-setup.exe", 'artifacts\publish\win-x64\NovaStarProxy.exe') +
+            @(if ($env:SELF_SIGNED -eq 'true') { "$env:DIR\vcom-test-signing.cer" })
           Copy-Item $files $release
-          Compress-Archive $files "$release\NovaStarProxy-$env:VERSION-win-x64.zip"
           $sums = Get-ChildItem $release -File | Sort-Object Name | ForEach-Object {
             '{0} *{1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
           }
@@ -165,22 +192,18 @@ jobs:
           {
             printf 'NovaStar Proxy %s, with the VCNS virtual COM driver %s from [virtual-com v%s](https://github.com/vcns/virtual-com/releases/tag/v%s).\n\n' \
               "$VERSION" "$DRIVER_VERSION" "$DRIVER_VERSION" "$DRIVER_VERSION"
+            printf -- '- `NovaStarProxy-%s-setup.exe`: **Setup**. Installs NovaStar Proxy in `C:\\Program Files\\VCNS\\NovaStarProxy`, or upgrades it there, moving server mode across. Installed copies offer later versions as updates.\n' "$VERSION"
+            printf -- '- `NovaStarProxy.exe`: the program on its own, for 64-bit Windows 10 1809 or later and Windows 11, without Setup or updates. It needs no .NET runtime, and the virtual COM driver is inside it.\n'
             if [ "$SELF_SIGNED" = true ]; then
-              printf -- '- `NovaStarProxy-%s-win-x64.zip`: `NovaStarProxy.exe` and `vcom-test-signing.cer` together, to copy to the PC or server.\n' "$VERSION"
-            else
-              printf -- '- `NovaStarProxy-%s-win-x64.zip`: `NovaStarProxy.exe`, zipped.\n' "$VERSION"
+              printf -- '- `vcom-test-signing.cer`: the certificate the driver is signed with. Setup offers to trust it.\n'
             fi
-            printf -- '- `NovaStarProxy.exe`: the program on its own, for 64-bit Windows 10 1809 or later and Windows 11. It needs no installer or .NET runtime, and the virtual COM driver is inside it.\n'
-            if [ "$SELF_SIGNED" = true ]; then
-              printf -- '- `vcom-test-signing.cer`: the certificate the driver is signed with.\n'
-            fi
-            printf -- '- `SHA256SUMS.txt`: checksums of the files above.\n\n'
+            printf -- '- `SHA256SUMS.txt`: checksums of the files above. The update check verifies Setup against it.\n\n'
             printf 'Install it with the [installation guide](%s/docs/installation.md). To share a PC'"'"'s USB-connected controllers over the network, see [Server mode](%s/README.md#server-mode-sharing-usb-controllers).\n\n' "$docs" "$docs"
             printf '> [!IMPORTANT]\n'
             if [ "$SELF_SIGNED" = true ]; then
-              printf '> The driver is signed with the project'"'"'s own certificate, `vcom-test-signing.cer`, not yet with a publicly trusted one. Windows installs it only on PCs told to trust it: see [Trust the test certificate](%s/docs/installation.md#2-test-builds-only-trust-the-test-certificate).\n' "$docs"
+              printf '> The driver is signed with the project'"'"'s own certificate, `vcom-test-signing.cer`, not yet with a publicly trusted one. Windows installs it only on PCs that trust it, which Setup offers to set up: see [Trust the test certificate](%s/docs/installation.md#2-test-builds-only-trust-the-test-certificate).\n' "$docs"
             fi
-            printf '> `NovaStarProxy.exe` itself isn'"'"'t code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.\n'
+            printf '> Setup and `NovaStarProxy.exe` aren'"'"'t code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.\n'
           } > notes.md
           cat notes.md
           gh release create "v$VERSION" release/* --target "$GITHUB_SHA" --title "NovaStar Proxy $VERSION" \

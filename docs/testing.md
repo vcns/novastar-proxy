@@ -21,6 +21,8 @@ Run [Part 1](#part-1-proof-of-concept) before anything else. It answers the proj
 | Client mode against server mode: bytes end to end, and "in use" when the shared port is busy | `PortServerTests.Client_mode_…` |
 | Server mode through the real driver: the configured baud rate and format reach the COM port | `ServerEndToEndTests` (with `VCOM_TEST_PORT`) |
 | Server settings: validation, allow-list parsing, TCP port suggestion (5200 + COM number), file round trip | `ServerConfigTests` |
+| Update check: only a published release tagged v*x.y.z* with its own Setup and `SHA256SUMS.txt`, downloaded from github.com, is offered; version comparison; reading checksums; a skipped version is remembered | `UpdateTests` |
+| Setup, on CI's throwaway machine: upgrading a copy installed the 1.1 way with server mode on (the service and firewall rules move to the installed program and it shares its port again; the old copy and its Startup shortcut are removed; the test certificate is trusted; the running tray program is closed and started again), reinstalling with options unticked, and uninstalling (service, firewall rules, program, shortcuts and registry values removed) | `scripts/Test-Setup.ps1` |
 
 ## Useful commands
 
@@ -122,9 +124,11 @@ For each case below, keep the tray menu and Settings open and confirm they stay 
 
 ### 11. Deployment
 
-1. On a clean Windows 10 or 11 x64 machine, copy the .exe and create a port. There is no separate driver to install.
-2. Confirm it runs without installing .NET.
+1. On a clean Windows 10 or 11 x64 machine, run Setup with its options as they are, then create a port. There is no separate driver to install.
+2. Confirm it runs without installing .NET, and that NovaStar Proxy is in `C:\Program Files\VCNS\NovaStarProxy` and listed in **Settings → Apps → Installed apps**.
 3. Confirm creating a port asks for administrator approval, and that everything else (start, stop, settings) works as a standard user.
+
+Setup and updates on the management host are in [Part 4](#part-4-setup-and-updates).
 
 ### 12. Labels for many customers
 
@@ -148,11 +152,11 @@ Server mode shares the management host's COM3–COM8 on TCP ports 5203–5208, b
 
 ### 1. Share one port
 
-1. Start `NovaStarProxy.exe` (1.1.1 or later) from any folder, such as the one you copied it to. Running it as administrator isn't needed.
+1. Start NovaStar Proxy as installed by Setup or, for a copy used without Setup, `NovaStarProxy.exe` 1.1.1 or later from any folder. Running it as administrator isn't needed.
 2. **Settings → GUI → Server ports**. Tick **Share COM ports on the network**.
 3. Choose **Add**. Expect **COM3**, TCP **5203**, the host's main address under **Listen On**, and its subnet under **Allowed Clients**. Narrow Allowed Clients to the workstation's address, and add the Network Monitoring server's (or proxy's) address if it will poll.
 4. Set Baud, Format and Flow Control to the MCTRL300's settings, then **Save** and approve the Windows prompt.
-5. **Pass:** "Server settings applied". If you started it outside Program Files, the details say it copied the program to `C:\Program Files\NovaStar Proxy` for the service, and that folder holds `NovaStarProxy.exe` and `service-copy.txt`. The row's Status says **Listening**, and the tray's **Server** entry lists COM3 on TCP 5203.
+5. **Pass:** "Server settings applied". If you started a copy outside Program Files, the details say it copied the program to `C:\Program Files\NovaStar Proxy` for the service, and that folder holds `NovaStarProxy.exe` and `service-copy.txt`. The row's Status says **Listening**, and the tray's **Server** entry lists COM3 on TCP 5203.
 
 Check what it changed:
 
@@ -191,3 +195,33 @@ Get-NetTCPConnection -State Listen -LocalPort 5203
 
 1. Untick **Share COM ports on the network**, save and approve.
 2. **Pass:** `Get-Service NovaStarProxyServer` reports it doesn't exist, the firewall rule is gone, nothing listens on 5203, and COM3 works with NovaLCT on the host again. If step 1 copied the program, `C:\Program Files\NovaStar Proxy` is gone too.
+
+## Part 4: Setup and updates
+
+Setup's upgrade from a 1.1-style copy, reinstalling and uninstalling are tested automatically on every build (`scripts/Test-Setup.ps1`), but on a VM with no NovaLCT, no real controllers and nobody signed in. These steps check the same on the management host, and the update offer, which only a newer release can show.
+
+### 1. Upgrade the management host from 1.1
+
+1. On the management host, with 1.1 running and server mode sharing COM3, run `NovaStarProxy-1.2.0-setup.exe` and keep its options.
+2. **Pass:** NovaStar Proxy closes and starts again from `C:\Program Files\VCNS\NovaStarProxy`, and **Settings → About** says 1.2.0. `C:\Program Files\NovaStar Proxy` is gone, and so is any Startup shortcut to it.
+3. **Pass:** server mode still shares COM3 on 5203: the workstation connects as in Part 3, step 2. The service now runs the installed program:
+
+```powershell
+(Get-CimInstance Win32_Service -Filter "Name='NovaStarProxyServer'").PathName
+Get-NetFirewallRule -DisplayName 'NovaStar Proxy server' | Get-NetFirewallApplicationFilter | Select-Object Program
+```
+
+### 2. The update offer
+
+This needs a release newer than the installed one, so do it when the next release is published.
+
+1. Sign in to a PC with the older version installed by Setup. Within a minute of NovaStar Proxy starting, or a day after its last check, it offers the new version.
+2. **What's new** opens the release page. **Later** closes the offer until the next day.
+3. With a profile connected, choose **Install now**. The download shows its progress, then Windows asks for approval.
+4. **Pass:** the connection ends, NovaStar Proxy closes and starts again at the new version, and server mode, if it's on, is listening again. `%LOCALAPPDATA%\NovaStarProxy\logs\updates.log` records the offer, the verified download and Setup starting.
+5. On another PC, choose **Skip this version**. **Pass:** it isn't offered again after restarting NovaStar Proxy, but the next version is.
+
+### 3. Uninstall
+
+1. Remove the profiles and their virtual ports from Settings, then uninstall NovaStar Proxy from **Settings → Apps → Installed apps**.
+2. **Pass:** NovaStar Proxy closes; `C:\Program Files\VCNS\NovaStarProxy`, its shortcuts and `HKLM\SOFTWARE\VCNS\NovaStarProxy` are gone; and if server mode was on, the service and its firewall rules are gone too. `%APPDATA%\NovaStarProxy` and `%ProgramData%\NovaStarProxy` are kept.

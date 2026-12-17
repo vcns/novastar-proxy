@@ -241,11 +241,15 @@
           <div class='faq-list'>
             <article class='faq-item'>
               <h3>Is there an installer?</h3>
-              <p>No. It's a single self-contained .exe with the .NET runtime and driver built in. Copy it to <code>C:\Program Files\NovaStar Proxy</code> and run it. See <a href='user-guide.html#install'>Install</a>.</p>
+              <p>Yes, from version 1.2: <code>NovaStarProxy-<em>version</em>-setup.exe</code> on the <a href='https://github.com/vcns/novastar-proxy/releases/latest'>latest release</a>. It installs NovaStar Proxy in <code>C:\Program Files\VCNS\NovaStarProxy</code>, and the installed program offers later versions as updates. See <a href='user-guide.html#install'>Install</a>. The program itself is still a single self-contained .exe with the .NET runtime and driver built in, which also runs on its own without Setup, but then doesn't update itself.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>How does it update itself?</h3>
+              <p>A minute after it starts, and then daily, the installed program asks GitHub for the latest release. If it's newer, NovaStar Proxy asks whether to install it now, later, or skip that version. Installing downloads Setup, checks it against the release's checksums, and runs it after an administrator approves. Setup closes NovaStar Proxy, updates it and the server-mode service, and starts it again. Nothing installs without someone choosing to. See <a href='user-guide.html#upgrade'>Updates and upgrading</a>.</p>
             </article>
             <article class='faq-item'>
               <h3>Can I start it automatically at logon?</h3>
-              <p>Yes: put a shortcut to it in your <code>shell:startup</code> folder. It starts in the tray with nothing connected.</p>
+              <p>Yes. Setup's <strong>Start NovaStar Proxy when anyone signs in to Windows</strong> option does it, and is ticked to begin with. It starts in the tray with nothing connected. Without Setup, put a shortcut to it in your <code>shell:startup</code> folder.</p>
             </article>
             <article class='faq-item'>
               <h3>Can I copy my profiles to another PC?</h3>
