@@ -189,7 +189,11 @@
             </article>
             <article class='faq-item'>
               <h3>Windows SmartScreen warns about the program</h3>
-              <p>Until releases carry a production code-signing certificate, SmartScreen may warn the first time. Check the file came from the official releases, then choose <strong>More info → Run anyway</strong>. Right-click the .exe, choose <strong>Properties</strong> and tick <strong>Unblock</strong> to stop it recurring.</p>
+              <p>Until releases carry a production code-signing certificate, SmartScreen may warn the first time. Check the file came from the official releases, then choose <strong>More info → Run anyway</strong>. For <code>NovaStarProxy.exe</code> used without Setup, right-click it, choose <strong>Properties</strong> and tick <strong>Unblock</strong> to stop it recurring.</p>
+            </article>
+            <article class='faq-item'>
+              <h3>"The update wasn't installed" or "couldn't be downloaded"</h3>
+              <p>NovaStar Proxy keeps running the version it had, and offers the update again the next day. "Wasn't installed" usually means the administrator prompt was declined or timed out; the message names Setup's log, if Setup got that far. "Couldn't be downloaded" means GitHub couldn't be reached from this PC, or the download didn't match the release's checksum, in which case it wasn't run. To install now, download Setup from the <a href='https://github.com/vcns/novastar-proxy/releases/latest'>latest release</a> and run it. The update check logs to <code>%LOCALAPPDATA%\NovaStarProxy\logs\updates.log</code>.</p>
             </article>
             <article class='faq-item'>
               <h3>"Can't start COMx" when choosing Start</h3>
@@ -208,7 +212,7 @@
           <div class='faq-list'>
             <article class='faq-item'>
               <h3>"Couldn't copy this program to C:\Program Files\NovaStar Proxy for the service"</h3>
-              <p>The service must run a program file standard users can't replace, so when NovaStar Proxy runs from another folder, saving copies it into Program Files. The copy fails if something holds the old file open there, usually NovaStar Proxy itself started from that folder. Exit that copy, or start that copy and save from it, then save the Server ports page again. Nothing else was changed.</p>
+              <p>This only happens to a copy used without Setup: the program Setup installs is already in Program Files. The service must run a program file standard users can't replace, so when NovaStar Proxy runs from another folder, saving copies it into Program Files. The copy fails if something holds the old file open there, usually NovaStar Proxy itself started from that folder. Exit that copy, or start that copy and save from it, then save the Server ports page again. Nothing else was changed.</p>
               <p>Test builds before 1.1.1 refused instead, with "Server mode … must be in a folder only administrators can change". For those, move <code>NovaStarProxy.exe</code> to <code>C:\Program Files\NovaStar Proxy</code> and start it from there.</p>
             </article>
             <article class='faq-item'>
