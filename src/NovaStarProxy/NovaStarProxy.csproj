@@ -11,7 +11,7 @@
     <ApplicationIcon>Assets\NovaStarProxy.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>NovaStar Proxy</Product>
     <Description>Virtual COM-to-TCP bridge for NovaStar controllers</Description>
     <Company>VCNS Tech Ltd</Company>

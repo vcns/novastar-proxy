@@ -83,7 +83,7 @@
             <h3>Only until production signing</h3>
             <p>Production builds will be signed by VCNS Tech Ltd, and you'll skip this step. Trusting a test certificate lets anything signed with it install on this PC, so remove the trust when testing is over.</p>
           </div>
-          <p>Setup's <strong>Trust the VCNS test certificate</strong> option does this for you. To do it by hand instead, for example for <code>NovaStarProxy.exe</code> used without Setup, download <code>vcom-test-signing.cer</code> from the release and run this in an <strong>administrator</strong> PowerShell window, in its folder:</p>
+          <p>Setup's <strong>Trust the VCNS test certificate</strong> option does this for you. To do it by hand instead, for example if you unticked the option, use the copy of <code>vcom-test-signing.cer</code> Setup leaves beside the program: open an <strong>administrator</strong> PowerShell window, go to its folder with <code>cd 'C:\Program Files\VCNS\NovaStarProxy'</code> and run:</p>
 <pre><code>Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\Root
 Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher</code></pre>
           <p>Uninstalling NovaStar Proxy leaves the trust in place, because other VCNS tools may use it. To remove it later:</p>
@@ -367,7 +367,7 @@ Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\Lo
             <h3>From 1.1 or earlier</h3>
             <p>Run Setup once. It closes the running copy, installs NovaStar Proxy in <code>C:\Program Files\VCNS\NovaStarProxy</code>, and removes the copy in <code>C:\Program Files\NovaStar Proxy</code> with any Startup shortcut to it. If server mode is on, its service and firewall rules move to the new program and it starts again with its settings unchanged. Profiles, settings and virtual ports carry over. If you turned off the Network Monitoring reminder in 1.0, it may appear once more: tick "Don't show this reminder again" to turn it off.</p>
           </div>
-          <p><strong>Without Setup.</strong> <code>NovaStarProxy.exe</code> from the release also runs on its own from any folder, but doesn't update itself. To upgrade it, exit it from the tray menu, replace the file and start it again. If you start a new copy from another folder while an older one is still running, it says which version is running and offers to close it; choose <strong>Close it and start this copy</strong>.</p>
+          <p><strong>Without Setup.</strong> Releases carry only Setup, but the program it installs, <code>NovaStarProxy.exe</code>, is a single self-contained file that also runs on its own from any folder, for example copied from <code>C:\Program Files\VCNS\NovaStarProxy</code>. A copy used that way doesn't update itself: to upgrade it, exit it from the tray menu, replace the file with the newer one and start it again. If you start a new copy from another folder while an older one is still running, it says which version is running and offers to close it; choose <strong>Close it and start this copy</strong>.</p>
         </section>
 
         <section id='uninstall' class='section'>

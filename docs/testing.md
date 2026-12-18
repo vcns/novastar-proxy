@@ -22,7 +22,7 @@ Run [Part 1](#part-1-proof-of-concept) before anything else. It answers the proj
 | Server mode through the real driver: the configured baud rate and format reach the COM port | `ServerEndToEndTests` (with `VCOM_TEST_PORT`) |
 | Server settings: validation, allow-list parsing, TCP port suggestion (5200 + COM number), file round trip | `ServerConfigTests` |
 | Update check: only a published release tagged v*x.y.z* with its own Setup and `SHA256SUMS.txt`, downloaded from github.com, is offered; version comparison; reading checksums; a skipped version is remembered | `UpdateTests` |
-| Setup, on CI's throwaway machine: upgrading a copy installed the 1.1 way with server mode on (the service and firewall rules move to the installed program and it shares its port again; the old copy and its Startup shortcut are removed; the test certificate is trusted; the running tray program is closed and started again), reinstalling with options unticked, and uninstalling (service, firewall rules, program, shortcuts and registry values removed) | `scripts/Test-Setup.ps1` |
+| Setup, on CI's throwaway machine: upgrading a copy installed the 1.1 way with server mode on (the service and firewall rules move to the installed program and it shares its port again; the old copy and its Startup shortcut are removed; the test certificate is trusted and left beside the program; the running tray program is closed and started again), reinstalling with options unticked, and uninstalling (service, firewall rules, program, shortcuts and registry values removed) | `scripts/Test-Setup.ps1` |
 
 ## Useful commands
 
@@ -202,8 +202,8 @@ Setup's upgrade from a 1.1-style copy, reinstalling and uninstalling are tested 
 
 ### 1. Upgrade the management host from 1.1
 
-1. On the management host, with 1.1 running and server mode sharing COM3, run `NovaStarProxy-1.2.0-setup.exe` and keep its options.
-2. **Pass:** NovaStar Proxy closes and starts again from `C:\Program Files\VCNS\NovaStarProxy`, and **Settings → About** says 1.2.0. `C:\Program Files\NovaStar Proxy` is gone, and so is any Startup shortcut to it.
+1. On the management host, with 1.1 running and server mode sharing COM3, run the latest release's Setup, `NovaStarProxy-<version>-setup.exe`, and keep its options.
+2. **Pass:** NovaStar Proxy closes and starts again from `C:\Program Files\VCNS\NovaStarProxy`, and **Settings → About** shows that version. `C:\Program Files\NovaStar Proxy` is gone, and so is any Startup shortcut to it.
 3. **Pass:** server mode still shares COM3 on 5203: the workstation connects as in Part 3, step 2. The service now runs the installed program:
 
 ```powershell

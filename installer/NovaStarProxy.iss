@@ -5,9 +5,10 @@
 ;   ISCC /DAppVersion=1.2.0 /DPublishDir=<folder with NovaStarProxy.exe> [/DCertificate=<path>\vcom-test-signing.cer]
 ;        [/DOutputDir=<folder>] installer\NovaStarProxy.iss
 ;
-; Certificate is given while the driver is signed with the project's own test certificate; Setup then offers to
-; trust it. The program's own --setup-* steps (src/NovaStarProxy/Setup/SetupSteps.cs) close running copies, stop and
-; restart the server-mode service and move it from older copies; this script runs them around copying the program.
+; Certificate is given while the driver is signed with the project's own test certificate. Setup then offers to
+; trust it, and leaves it beside the program for trusting by hand. The program's own --setup-* steps
+; (src/NovaStarProxy/Setup/SetupSteps.cs) close running copies, stop and restart the server-mode service and move it
+; from older copies; this script runs them around copying the program.
 ; It is ASCII only, so every Inno Setup version reads it the same way.
 
 #ifndef AppVersion
@@ -69,7 +70,8 @@ Name: trustcert; Description: "Trust the VCNS test certificate, which the virtua
 [Files]
 Source: "{#PublishDir}\{#ProgramFile}"; DestDir: "{app}"; Flags: ignoreversion
 #ifdef Certificate
-Source: "{#Certificate}"; Flags: dontcopy
+; Beside the program too, to trust it by hand if the option is unticked or certutil fails.
+Source: "{#Certificate}"; DestDir: "{app}"; Flags: ignoreversion
 #endif
 
 [Icons]
@@ -145,8 +147,7 @@ var
   Certificate, Store: String;
   I, ResultCode: Integer;
 begin
-  ExtractTemporaryFile('vcom-test-signing.cer');
-  Certificate := ExpandConstant('{tmp}\vcom-test-signing.cer');
+  Certificate := ExpandConstant('{app}\vcom-test-signing.cer');
   for I := 0 to 1 do
   begin
     if I = 0 then

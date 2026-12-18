@@ -41,7 +41,7 @@ Existing COM ports (for example COM3–COM5 may be used by existing MCTRL300 USB
 
 **Updates.** The installed program checks the [releases](https://github.com/vcns/novastar-proxy/releases) a minute after it starts and then daily. When there's a newer version it asks: **Install now**, **Later** or **Skip this version**. Installing needs administrator approval once; NovaStar Proxy then closes, ending any connection in progress, updates itself and the server-mode service, and starts again. Setup checks the download against the release's `SHA256SUMS.txt` before running it. To turn checking off, run Setup again and untick **Check for new versions**.
 
-Upgrading from 1.1 or earlier: run Setup once. It moves NovaStar Proxy, and server mode if it's on, from `C:\Program Files\NovaStar Proxy` to the new folder. To use the program without Setup, download `NovaStarProxy.exe` from the release on its own; it doesn't update itself.
+Upgrading from 1.1 or earlier: run Setup once. It moves NovaStar Proxy, and server mode if it's on, from `C:\Program Files\NovaStar Proxy` to the new folder. Each release carries just Setup and its checksum, `SHA256SUMS.txt`: the program, the driver and, for test builds, the driver's certificate are inside Setup. GitHub's own *Source code* downloads aren't needed to install. The installed `NovaStarProxy.exe` is a single self-contained file that also runs on its own from any folder, but a copy used that way doesn't update itself.
 
 ## Daily use
 
