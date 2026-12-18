@@ -17,7 +17,7 @@
     An existing COM port for server mode to share.
 
 .PARAMETER Certificate
-    Setup offers to trust the driver's test certificate: check it does.
+    Setup offers to trust the driver's test certificate and leaves it beside the program: check it does both.
 #>
 param(
     [Parameter(Mandatory)] [string] $Setup,
@@ -141,6 +141,7 @@ Check ($programs.Count -gt 0 -and @($programs | Where-Object { $_ -ne $installed
 Check (-not (Test-Path $legacy)) "removed the 1.1-style copy and $legacy"
 Check (-not (Test-Path $oldShortcut)) "removed the Startup shortcut to the 1.1-style copy"
 if ($Certificate) {
+    Check (Test-Path (Join-Path $app 'vcom-test-signing.cer')) 'left the test certificate beside the program'
     foreach ($store in 'Root', 'TrustedPublisher') {
         Check ([bool](Get-ChildItem "Cert:\LocalMachine\$store" | Where-Object Subject -like 'CN=VCNS Virtual COM*')) "trusts the test certificate ($store)"
     }

@@ -131,17 +131,14 @@ jobs:
           scripts\Test-Setup.ps1 -Setup "artifacts\setup\NovaStarProxy-$env:VERSION-setup.exe" `
             -Program artifacts\publish\win-x64\NovaStarProxy.exe -ComPort COM20 -Certificate:($env:SELF_SIGNED -eq 'true')
 
+      # Setup carries the program and, while the driver is test-signed, its certificate: it's the only download.
       - name: Collect the release files
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIR: ${{ steps.driver.outputs.dir }}
-          SELF_SIGNED: ${{ steps.driver.outputs.self-signed }}
         run: |
           $release = New-Item -ItemType Directory artifacts\release -Force
-          $files = @("artifacts\setup\NovaStarProxy-$env:VERSION-setup.exe", 'artifacts\publish\win-x64\NovaStarProxy.exe') +
-            @(if ($env:SELF_SIGNED -eq 'true') { "$env:DIR\vcom-test-signing.cer" })
-          Copy-Item $files $release
+          Copy-Item "artifacts\setup\NovaStarProxy-$env:VERSION-setup.exe" $release
           $sums = Get-ChildItem $release -File | Sort-Object Name | ForEach-Object {
             '{0} *{1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
           }
@@ -193,18 +190,15 @@ jobs:
           {
             printf 'NovaStar Proxy %s, with the VCNS virtual COM driver %s from [virtual-com v%s](https://github.com/vcns/virtual-com/releases/tag/v%s).\n\n' \
               "$VERSION" "$DRIVER_VERSION" "$DRIVER_VERSION" "$DRIVER_VERSION"
-            printf -- '- `NovaStarProxy-%s-setup.exe`: **Setup**. Installs NovaStar Proxy in `C:\\Program Files\\VCNS\\NovaStarProxy`, or upgrades it there, moving server mode across. Installed copies offer later versions as updates.\n' "$VERSION"
-            printf -- '- `NovaStarProxy.exe`: the program on its own, for 64-bit Windows 10 1809 or later and Windows 11, without Setup or updates. It needs no .NET runtime, and the virtual COM driver is inside it.\n'
-            if [ "$SELF_SIGNED" = true ]; then
-              printf -- '- `vcom-test-signing.cer`: the certificate the driver is signed with. Setup offers to trust it.\n'
-            fi
-            printf -- '- `SHA256SUMS.txt`: checksums of the files above. The update check verifies Setup against it.\n\n'
+            printf -- '- `NovaStarProxy-%s-setup.exe`: **Setup**, for 64-bit Windows 10 1809 or later and Windows 11. Installs NovaStar Proxy in `C:\\Program Files\\VCNS\\NovaStarProxy`, or upgrades it there, moving server mode across. The program, the virtual COM driver and everything they need are inside it. Installed copies offer later versions as updates.\n' "$VERSION"
+            printf -- '- `SHA256SUMS.txt`: Setup'"'"'s checksum. The update check verifies Setup against it.\n\n'
+            printf 'Setup is the only download you need. GitHub adds the *Source code* archives to every release; installing doesn'"'"'t use them.\n\n'
             printf 'Install it with the [installation guide](%s/docs/installation.md). To share a PC'"'"'s USB-connected controllers over the network, see [Server mode](%s/README.md#server-mode-sharing-usb-controllers).\n\n' "$docs" "$docs"
             printf '> [!IMPORTANT]\n'
             if [ "$SELF_SIGNED" = true ]; then
               printf '> The driver is signed with the project'"'"'s own certificate, `vcom-test-signing.cer`, not yet with a publicly trusted one. Windows installs it only on PCs that trust it, which Setup offers to set up: see [Trust the test certificate](%s/docs/installation.md#2-test-builds-only-trust-the-test-certificate).\n' "$docs"
             fi
-            printf '> Setup and `NovaStarProxy.exe` aren'"'"'t code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.\n'
+            printf '> Setup and the program aren'"'"'t code-signed yet, so SmartScreen may warn the first time: choose **More info → Run anyway**.\n'
           } > notes.md
           cat notes.md
           gh release create "v$VERSION" release/* --target "$GITHUB_SHA" --title "NovaStar Proxy $VERSION" \

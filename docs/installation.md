@@ -29,9 +29,9 @@ Upgrading from 1.1 or earlier? Run Setup the same way: see [From 1.1 or earlier]
 
 Skip this section for production-signed builds.
 
-Setup's **Trust the VCNS test certificate** option does this for you. It adds `vcom-test-signing.cer`, the certificate the release's driver is signed with, to the PC's *Trusted Root Certification Authorities* and *Trusted Publishers*.
+Setup's **Trust the VCNS test certificate** option does this for you. It adds `vcom-test-signing.cer`, the certificate the release's driver is signed with, to the PC's *Trusted Root Certification Authorities* and *Trusted Publishers*. Setup also leaves that file beside the program, in `C:\Program Files\VCNS\NovaStarProxy`.
 
-To do it by hand instead, for example for `NovaStarProxy.exe` used without Setup, download `vcom-test-signing.cer` from the release. In an **administrator** PowerShell in that folder, run:
+To do it by hand instead, for example if you unticked the option, open an **administrator** PowerShell, go to that folder with `cd 'C:\Program Files\VCNS\NovaStarProxy'` and run:
 
 ```powershell
 Import-Certificate -FilePath .\vcom-test-signing.cer -CertStoreLocation Cert:\LocalMachine\Root
@@ -108,7 +108,7 @@ Profiles, settings and virtual ports carry over. If you turned off the Network M
 
 ### Without Setup
 
-`NovaStarProxy.exe` from the release also runs on its own, from any folder, but doesn't update itself. To upgrade it, exit it from the tray icon, replace the file and start it again.
+Releases carry only Setup, but the program it installs, `NovaStarProxy.exe`, is a single self-contained file that also runs on its own from any folder, for example copied from `C:\Program Files\VCNS\NovaStarProxy`. A copy used that way doesn't update itself: to upgrade it, exit it from the tray icon, replace the file with the newer one and start it again.
 
 Only one copy runs at a time. If you start a new version from another folder while an older one is still running, the new one says which version is running and offers **Close it and start this copy**. Version 1.0 doesn't have this: starting 1.0 while another copy runs only opens that copy's Settings window.
 
